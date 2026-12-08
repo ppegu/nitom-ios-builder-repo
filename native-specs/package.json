@@ -1,0 +1,17 @@
+{
+  "name": "nitom-native-specs",
+  "version": "0.0.1",
+  "private": true,
+  "codegenConfig": {
+    "name": "NitomSpec",
+    "type": "modules",
+    "includesGeneratedCode": true,
+    "jsSrcsDir": ".",
+    "ios": {
+      "modulesProvider": {
+        "NitomAppInfo": "NitomAppInfo",
+        "NitomGoogleSignIn": "NitomGoogleSignIn"
+      }
+    }
+  }
+}

@@ -1,0 +1,2 @@
+#include "../Pods/Target Support Files/Pods-Nitom/Pods-Nitom.debug.xcconfig"
+#include "Public.xcconfig"

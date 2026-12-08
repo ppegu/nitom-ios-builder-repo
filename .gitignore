@@ -1,0 +1,12 @@
+node_modules/
+.cache/
+.bundle/
+ios/Pods/
+ios/build/
+ios/.xcode.env.local
+**/xcuserdata/
+dist/
+*.ipa
+*.dSYM/
+*.map
+.DS_Store

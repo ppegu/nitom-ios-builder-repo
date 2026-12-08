@@ -1,0 +1,68 @@
+name: Build unsigned iOS app
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: 'Public HTTPS API base URL ending /v1 (empty: network configuration absent)'
+        type: string
+        required: false
+      google_ios_client_id:
+        description: 'Public Google iOS OAuth client ID (not a client secret)'
+        type: string
+        required: false
+      google_web_client_id:
+        description: 'Public Google web/server OAuth client ID (not a client secret)'
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-unsigned-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      NITOM_PREBUILT_IOS: '1'
+      npm_config_cache: ${{ github.workspace }}/.cache/npm
+      BUNDLE_PATH: ${{ github.workspace }}/.cache/bundle
+      BUNDLE_USER_HOME: ${{ github.workspace }}/.cache/bundler
+      CP_HOME_DIR: ${{ github.workspace }}/.cache/cocoapods
+      CP_CACHE_DIR: ${{ github.workspace }}/.cache/cocoapods-cache
+      COCOAPODS_DISABLE_STATS: 'true'
+      NITOM_API_BASE_URL: ${{ inputs.api_base_url }}
+      NITOM_GOOGLE_IOS_CLIENT_ID: ${{ inputs.google_ios_client_id }}
+      NITOM_GOOGLE_WEB_CLIENT_ID: ${{ inputs.google_web_client_id }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with:
+          node-version: '22.22.2'
+          package-manager-cache: false
+      - name: Reject files outside the public export
+        run: node scripts/check-export.mjs .
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          ruby-version: '3.3.12'
+          bundler: '4.0.19'
+          bundler-cache: false
+      - name: Install locked npm dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build device Release and package unsigned IPA
+        run: node scripts/build-ios.mjs
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: Nitom-unsigned-ios-${{ github.run_number }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

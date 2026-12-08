@@ -1,0 +1,7 @@
+// Public identifiers only; never put a client secret, signing key or token here.
+// Supply values via xcodebuild settings or ignored Config/Local.xcconfig.
+NITOM_API_BASE_URL =
+NITOM_GOOGLE_IOS_CLIENT_ID =
+NITOM_GOOGLE_WEB_CLIENT_ID =
+NITOM_GOOGLE_REVERSED_CLIENT_ID =
+#include? "Local.xcconfig"

@@ -1,0 +1,64 @@
+# Nitom iOS builder
+
+This public repository builds the native iOS app around a privately compiled, production Hermes bundle. It contains
+native iOS sources, generated native module interfaces, assets, dependency manifests/locks and build tooling. It has
+no original app JavaScript/TypeScript, app source maps, backend, private product documentation or signing secrets.
+Compiled code can still be inspected or reverse engineered; minification and bytecode are not secrecy guarantees.
+
+**Preparation status, 2026-12-08:** the intended public destination is `ppegu/nitom-ios-builder-repo`, owned by
+`ppegu`. The local export is audited and ready; authenticated repository creation/push and the first macOS Actions
+run are pending. No macOS-built IPA exists or has been validated at this handoff.
+
+## Build and install
+
+1. Open **Actions → Build unsigned iOS app → Run workflow**. Supply the public HTTPS API base URL (ending `/v1`)
+   and public Google iOS/web OAuth client IDs when available. These identifiers are not secrets; never enter a client
+   secret or token. Empty inputs produce an unconfigured build, recorded in `build-info.json`; real API/sign-in
+   acceptance requires configured inputs. Pushes and pull requests do not start builds.
+2. Download the `Nitom-unsigned-ios-…` artifact after a successful run. It contains `Nitom-unsigned.ipa`, build hashes
+   and the resolved Ruby/Pod lockfiles. The archive contains `Payload/Nitom.app`, built for a physical iOS device in
+   Release mode. It is deliberately unsigned, so it cannot be installed directly.
+3. On your own computer, open the IPA in Sideloadly and connect your device. Re-sign with your own Apple account and
+   install there. Do not give this public repository or its Actions workflow your Apple ID, password, certificate,
+   provisioning profile or app-specific password. The workflow does not use any Apple account.
+
+Signing with a personal team has Apple's expiry/device/capability limitations. Push notifications, associated domains,
+app groups, Keychain groups and other restricted entitlements may need a paid team and matching provisioning. An
+unsigned build or a successful Sideloadly installation does not establish that those services, real Google OAuth,
+backend configuration, media playback or all iOS device acceptance checks work. The builder does not bypass signing
+or entitlement requirements. Local re-signing may change the bundle identifier and affect OAuth/Keychain behaviour.
+
+## Inputs and repeatability
+
+Keep the private `app/` and this `ios-builder/` directory as siblings. Refresh this repository using the private app's
+`scripts/export-ios-builder.mjs` through its tool runner; do not copy the private source tree
+here. The exporter runs Metro with development disabled and minification enabled, verifies that dev sign-in/screens
+are absent, compiles with the pinned Hermes compiler and generates native interfaces privately. The public local
+`native-specs` dependency contains generated ObjC++ headers/code plus codegen provider metadata; dependency codegen
+still runs on macOS from public npm packages. There are no raw private TurboModule TS specs here.
+
+Before publishing, run `node scripts/check-export.mjs .` on a clean export. It rejects non-allowlisted files,
+symlinks, app sources/maps, credential patterns, local absolute paths, private package resolutions and changed/missing
+manifest files. This is a conservative automated check, not a guarantee that every possible secret can be detected.
+Review the complete staged Git file list as well. Run the audit before dependency installation adds ignored outputs.
+For a workflow/build-tool-only update, the private exporter accepts `--refresh-build-tools`: it verifies that every
+non-tooling file still matches the previous manifest before updating tooling hashes. App/native/dependency changes
+require a full export.
+
+The workflow pins action commit SHAs, Node 22.22.2, Ruby 3.3.12, Bundler 4.0.19 and Xcode 26.3 on `macos-15`;
+`ruby/setup-ruby` selects the fixed Ruby/Bundler pair rather than relying on the image default. Public hosted images can change, so a
+missing Xcode fails explicitly. npm uses `npm ci` with the exported lock. The first macOS build resolves Ruby/Pods
+when their locks are absent and reports `hadRubyLock`/`hadPodLock` as false. Copy those artifact lockfiles back into
+the private app (`Gemfile.lock`, `ios/Podfile.lock`), then export again. Later builds freeze Ruby and use Pod deployment
+mode. A first unlocked dependency resolution is not a reproducible locked native build.
+
+No native macOS build is established by this repository's generation on Windows. Check the actual Actions result
+and test the resulting app on a device before claiming iOS completion. Build artifacts expire after seven days.
+
+Action pins were verified against their upstream releases:
+[checkout v6.0.2](https://github.com/actions/checkout/releases/tag/v6.0.2),
+[setup-node v6.1.0](https://github.com/actions/setup-node/releases/tag/v6.1.0),
+[upload-artifact v6.0.0](https://github.com/actions/upload-artifact/releases/tag/v6.0.0).
+[setup-ruby v1.348.0](https://github.com/ruby/setup-ruby/releases/tag/v1.348.0) selects Ruby/Bundler.
+The selected Xcode is listed in the
+[hosted macOS 15 Intel image inventory](https://github.com/actions/runner-images/blob/main/images/macos/macos-15-Readme.md).

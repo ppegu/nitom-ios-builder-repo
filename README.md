@@ -5,7 +5,7 @@ native iOS sources, generated native module interfaces, assets, dependency manif
 no original app JavaScript/TypeScript, app source maps, backend, private product documentation or signing secrets.
 Compiled code can still be inspected or reverse engineered; minification and bytecode are not secrecy guarantees.
 
-**Preparation status, 2026-12-08:** the intended public destination is `ppegu/nitom-ios-builder-repo`, owned by
+**Preparation status, 2026-12-09:** the intended public destination is `ppegu/nitom-ios-builder-repo`, owned by
 `ppegu`. The local export is audited and ready; authenticated repository creation/push and the first macOS Actions
 run are pending. No macOS-built IPA exists or has been validated at this handoff.
 
@@ -54,6 +54,11 @@ mode. A first unlocked dependency resolution is not a reproducible locked native
 
 No native macOS build is established by this repository's generation on Windows. Check the actual Actions result
 and test the resulting app on a device before claiming iOS completion. Build artifacts expire after seven days.
+
+Before archiving, Actions compiles and executes the native Foundation-only playback URL, listening-clock and
+recovery-checkpoint policy tests in both Debug and Release. This native test source and its build script are
+included in the public export; they contain no app JavaScript or TypeScript source. The full archive step also
+compiles the AVPlayer bridge and video surface, which these standalone policy tests do not exercise.
 
 Action pins were verified against their upstream releases:
 [checkout v6.0.2](https://github.com/actions/checkout/releases/tag/v6.0.2),

@@ -96,3 +96,109 @@ namespace facebook::react {
         
   }
 } // namespace facebook::react
+
+@implementation NativePlaybackSpecBase
+
+
+- (void)setEventEmitterCallback:(EventEmitterCallbackWrapper *)eventEmitterCallbackWrapper
+{
+  _eventEmitterCallback = std::move(eventEmitterCallbackWrapper->_eventEmitterCallback);
+}
+@end
+
+@implementation RCTCxxConvert (NativePlayback_NativePlaybackSource)
++ (RCTManagedPointer *)JS_NativePlayback_NativePlaybackSource:(id)json
+{
+  return facebook::react::managedPointer<JS::NativePlayback::NativePlaybackSource>(json);
+}
+@end
+namespace facebook::react {
+  
+    static facebook::jsi::Value __hostFunction_NativePlaybackSpecJSI_load(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "load", @selector(load:autoplay:positionMs:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativePlaybackSpecJSI_setPreloads(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "setPreloads", @selector(setPreloads:limit:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativePlaybackSpecJSI_play(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "play", @selector(play:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativePlaybackSpecJSI_pause(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "pause", @selector(pause:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativePlaybackSpecJSI_seekTo(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "seekTo", @selector(seekTo:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativePlaybackSpecJSI_setMuted(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "setMuted", @selector(setMuted:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativePlaybackSpecJSI_setVideoEnabled(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "setVideoEnabled", @selector(setVideoEnabled:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativePlaybackSpecJSI_setForeground(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "setForeground", @selector(setForeground:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativePlaybackSpecJSI_getSnapshot(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "getSnapshot", @selector(getSnapshot:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativePlaybackSpecJSI_release(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "release", @selector(release:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativePlaybackSpecJSI_getRecoveryCheckpoint(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, StringKind, "getRecoveryCheckpoint", @selector(getRecoveryCheckpoint), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativePlaybackSpecJSI_clearRecoveryCheckpoint(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, VoidKind, "clearRecoveryCheckpoint", @selector(clearRecoveryCheckpoint:), args, count);
+    }
+
+  NativePlaybackSpecJSI::NativePlaybackSpecJSI(const ObjCTurboModule::InitParams &params)
+    : ObjCTurboModule(params) {
+      
+        methodMap_["load"] = MethodMetadata {3, __hostFunction_NativePlaybackSpecJSI_load};
+        setMethodArgConversionSelector(@"load", 0, @"JS_NativePlayback_NativePlaybackSource:");
+        
+        methodMap_["setPreloads"] = MethodMetadata {2, __hostFunction_NativePlaybackSpecJSI_setPreloads};
+        
+        
+        methodMap_["play"] = MethodMetadata {0, __hostFunction_NativePlaybackSpecJSI_play};
+        
+        
+        methodMap_["pause"] = MethodMetadata {0, __hostFunction_NativePlaybackSpecJSI_pause};
+        
+        
+        methodMap_["seekTo"] = MethodMetadata {1, __hostFunction_NativePlaybackSpecJSI_seekTo};
+        
+        
+        methodMap_["setMuted"] = MethodMetadata {1, __hostFunction_NativePlaybackSpecJSI_setMuted};
+        
+        
+        methodMap_["setVideoEnabled"] = MethodMetadata {1, __hostFunction_NativePlaybackSpecJSI_setVideoEnabled};
+        
+        
+        methodMap_["setForeground"] = MethodMetadata {1, __hostFunction_NativePlaybackSpecJSI_setForeground};
+        
+        
+        methodMap_["getSnapshot"] = MethodMetadata {0, __hostFunction_NativePlaybackSpecJSI_getSnapshot};
+        
+        
+        methodMap_["release"] = MethodMetadata {0, __hostFunction_NativePlaybackSpecJSI_release};
+        
+        
+        methodMap_["getRecoveryCheckpoint"] = MethodMetadata {0, __hostFunction_NativePlaybackSpecJSI_getRecoveryCheckpoint};
+        
+        
+        methodMap_["clearRecoveryCheckpoint"] = MethodMetadata {1, __hostFunction_NativePlaybackSpecJSI_clearRecoveryCheckpoint};
+        
+  }
+} // namespace facebook::react

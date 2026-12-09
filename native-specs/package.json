@@ -10,7 +10,8 @@
     "ios": {
       "modulesProvider": {
         "NitomAppInfo": "NitomAppInfo",
-        "NitomGoogleSignIn": "NitomGoogleSignIn"
+        "NitomGoogleSignIn": "NitomGoogleSignIn",
+        "NitomPlayback": "NitomPlayback"
       }
     }
   }

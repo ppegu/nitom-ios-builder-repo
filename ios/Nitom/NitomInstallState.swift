@@ -49,6 +49,11 @@ enum NitomInstallState {
         }
       }
       if files.fileExists(atPath: mmkv.path) { try files.removeItem(at: mmkv) }
+      // Listening recovery is also installation-bound if a transfer copied cache files unexpectedly.
+      let caches = try files.url(for: .cachesDirectory, in: .userDomainMask,
+                                 appropriateFor: nil, create: true)
+      let playbackRecovery = caches.appendingPathComponent("NitomPlayback", isDirectory: true)
+      if files.fileExists(atPath: playbackRecovery.path) { try files.removeItem(at: playbackRecovery) }
     }
     // MMKV's iOS implementation opens Documents/mmkv. Exclude the directory before JS can create files.
     try files.createDirectory(at: mmkv, withIntermediateDirectories: true)

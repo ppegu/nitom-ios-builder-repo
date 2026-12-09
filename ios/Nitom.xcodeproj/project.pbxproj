@@ -16,6 +16,15 @@
 		A10000000000000000000007 /* NitomGoogleSignIn.mm in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000006 /* NitomGoogleSignIn.mm */; };
 		A1000000000000000000000A /* Fonts in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000009 /* Fonts */; };
 		A1000000000000000000000B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
+		A20000000000000000000001 /* NitomPlayback.mm in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* NitomPlayback.mm */; };
+		A20000000000000000000003 /* NitomPlaybackPolicy.mm in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* NitomPlaybackPolicy.mm */; };
+		A20000000000000000000005 /* NitomVideoView.mm in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* NitomVideoView.mm */; };
+		A2000000000000000000000A /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* AVFoundation.framework */; };
+		A2000000000000000000000C /* MediaPlayer.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D /* MediaPlayer.framework */; };
+		A2000000000000000000000E /* Network.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000F /* Network.framework */; };
+		A20000000000000000000010 /* CoreMedia.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* CoreMedia.framework */; };
+		A20000000000000000000012 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* QuartzCore.framework */; };
+		A20000000000000000000014 /* NitomPlaybackRecovery.mm in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* NitomPlaybackRecovery.mm */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -37,6 +46,19 @@
 		A10000000000000000000009 /* Fonts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Fonts; path = Nitom/Fonts; sourceTree = "<group>"; };
 		A1000000000000000000000C /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Config/Debug.xcconfig; sourceTree = "<group>"; };
 		A1000000000000000000000D /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Config/Release.xcconfig; sourceTree = "<group>"; };
+		A20000000000000000000002 /* NitomPlayback.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = NitomPlayback.mm; path = Nitom/NitomPlayback.mm; sourceTree = "<group>"; };
+		A20000000000000000000004 /* NitomPlaybackPolicy.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = NitomPlaybackPolicy.mm; path = Nitom/NitomPlaybackPolicy.mm; sourceTree = "<group>"; };
+		A20000000000000000000006 /* NitomVideoView.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = NitomVideoView.mm; path = Nitom/NitomVideoView.mm; sourceTree = "<group>"; };
+		A20000000000000000000007 /* NitomPlayback.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = NitomPlayback.h; path = Nitom/NitomPlayback.h; sourceTree = "<group>"; };
+		A20000000000000000000008 /* NitomPlaybackPolicy.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = NitomPlaybackPolicy.h; path = Nitom/NitomPlaybackPolicy.h; sourceTree = "<group>"; };
+		A20000000000000000000009 /* NitomPlaybackEngine.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = NitomPlaybackEngine.h; path = Nitom/NitomPlaybackEngine.h; sourceTree = "<group>"; };
+		A2000000000000000000000B /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
+		A2000000000000000000000D /* MediaPlayer.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MediaPlayer.framework; path = System/Library/Frameworks/MediaPlayer.framework; sourceTree = SDKROOT; };
+		A2000000000000000000000F /* Network.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Network.framework; path = System/Library/Frameworks/Network.framework; sourceTree = SDKROOT; };
+		A20000000000000000000011 /* CoreMedia.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMedia.framework; path = System/Library/Frameworks/CoreMedia.framework; sourceTree = SDKROOT; };
+		A20000000000000000000013 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		A20000000000000000000015 /* NitomPlaybackRecovery.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = NitomPlaybackRecovery.mm; path = Nitom/NitomPlaybackRecovery.mm; sourceTree = "<group>"; };
+		A20000000000000000000016 /* NitomPlaybackRecovery.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = NitomPlaybackRecovery.h; path = Nitom/NitomPlaybackRecovery.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -45,6 +67,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				0C80B921A6F3F58F76C31292 /* libPods-Nitom.a in Frameworks */,
+				A2000000000000000000000A /* AVFoundation.framework in Frameworks */,
+				A2000000000000000000000C /* MediaPlayer.framework in Frameworks */,
+				A2000000000000000000000E /* Network.framework in Frameworks */,
+				A20000000000000000000010 /* CoreMedia.framework in Frameworks */,
+				A20000000000000000000012 /* QuartzCore.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -61,6 +88,14 @@
 				A10000000000000000000005 /* NitomAppInfo.h */,
 				A10000000000000000000006 /* NitomGoogleSignIn.mm */,
 				A10000000000000000000008 /* NitomGoogleSignIn.h */,
+				A20000000000000000000002 /* NitomPlayback.mm */,
+				A20000000000000000000007 /* NitomPlayback.h */,
+				A20000000000000000000004 /* NitomPlaybackPolicy.mm */,
+				A20000000000000000000008 /* NitomPlaybackPolicy.h */,
+				A20000000000000000000009 /* NitomPlaybackEngine.h */,
+				A20000000000000000000006 /* NitomVideoView.mm */,
+				A20000000000000000000015 /* NitomPlaybackRecovery.mm */,
+				A20000000000000000000016 /* NitomPlaybackRecovery.h */,
 				A10000000000000000000009 /* Fonts */,
 				A1000000000000000000000C /* Debug.xcconfig */,
 				A1000000000000000000000D /* Release.xcconfig */,
@@ -75,6 +110,11 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
+				A2000000000000000000000B /* AVFoundation.framework */,
+				A2000000000000000000000D /* MediaPlayer.framework */,
+				A2000000000000000000000F /* Network.framework */,
+				A20000000000000000000011 /* CoreMedia.framework */,
+				A20000000000000000000013 /* QuartzCore.framework */,
 				5DCACB8F33CDC322A6C60F78 /* libPods-Nitom.a */,
 			);
 			name = Frameworks;
@@ -271,6 +311,10 @@
 				A10000000000000000000002 /* NitomInstallState.swift in Sources */,
 				A10000000000000000000004 /* NitomAppInfo.mm in Sources */,
 				A10000000000000000000007 /* NitomGoogleSignIn.mm in Sources */,
+				A20000000000000000000001 /* NitomPlayback.mm in Sources */,
+				A20000000000000000000003 /* NitomPlaybackPolicy.mm in Sources */,
+				A20000000000000000000005 /* NitomVideoView.mm in Sources */,
+				A20000000000000000000014 /* NitomPlaybackRecovery.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

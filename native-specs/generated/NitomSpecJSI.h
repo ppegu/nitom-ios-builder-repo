@@ -224,4 +224,335 @@ private:
   }
 };
 
+
+#pragma mark - NativePlaybackNativePlaybackSnapshot
+
+template <typename P0, typename P1, typename P2, typename P3, typename P4, typename P5, typename P6, typename P7, typename P8, typename P9, typename P10>
+struct NativePlaybackNativePlaybackSnapshot {
+  P0 id{};
+  P1 status{};
+  P2 positionMs{};
+  P3 durationMs{};
+  P4 bufferedMs{};
+  P5 playedMs{};
+  P6 muted{};
+  P7 errorCode{};
+  P8 httpStatus{};
+  P9 startupMs{};
+  P10 generation;
+  bool operator==(const NativePlaybackNativePlaybackSnapshot &other) const {
+    return id == other.id && status == other.status && positionMs == other.positionMs && durationMs == other.durationMs && bufferedMs == other.bufferedMs && playedMs == other.playedMs && muted == other.muted && errorCode == other.errorCode && httpStatus == other.httpStatus && startupMs == other.startupMs && generation == other.generation;
+  }
+};
+
+template <typename T>
+struct NativePlaybackNativePlaybackSnapshotBridging {
+  static T types;
+
+  static T fromJs(
+      jsi::Runtime &rt,
+      const jsi::Object &value,
+      const std::shared_ptr<CallInvoker> &jsInvoker) {
+    T result{
+      bridging::fromJs<decltype(types.id)>(rt, value.getProperty(rt, "id"), jsInvoker),
+      bridging::fromJs<decltype(types.status)>(rt, value.getProperty(rt, "status"), jsInvoker),
+      bridging::fromJs<decltype(types.positionMs)>(rt, value.getProperty(rt, "positionMs"), jsInvoker),
+      bridging::fromJs<decltype(types.durationMs)>(rt, value.getProperty(rt, "durationMs"), jsInvoker),
+      bridging::fromJs<decltype(types.bufferedMs)>(rt, value.getProperty(rt, "bufferedMs"), jsInvoker),
+      bridging::fromJs<decltype(types.playedMs)>(rt, value.getProperty(rt, "playedMs"), jsInvoker),
+      bridging::fromJs<decltype(types.muted)>(rt, value.getProperty(rt, "muted"), jsInvoker),
+      bridging::fromJs<decltype(types.errorCode)>(rt, value.getProperty(rt, "errorCode"), jsInvoker),
+      bridging::fromJs<decltype(types.httpStatus)>(rt, value.getProperty(rt, "httpStatus"), jsInvoker),
+      bridging::fromJs<decltype(types.startupMs)>(rt, value.getProperty(rt, "startupMs"), jsInvoker),
+      bridging::fromJs<decltype(types.generation)>(rt, value.getProperty(rt, "generation"), jsInvoker)};
+    return result;
+  }
+
+#ifdef DEBUG
+  static jsi::String idToJs(jsi::Runtime &rt, decltype(types.id) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String statusToJs(jsi::Runtime &rt, decltype(types.status) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double positionMsToJs(jsi::Runtime &rt, decltype(types.positionMs) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double durationMsToJs(jsi::Runtime &rt, decltype(types.durationMs) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double bufferedMsToJs(jsi::Runtime &rt, decltype(types.bufferedMs) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double playedMsToJs(jsi::Runtime &rt, decltype(types.playedMs) value) {
+    return bridging::toJs(rt, value);
+  }
+  static bool mutedToJs(jsi::Runtime &rt, decltype(types.muted) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String errorCodeToJs(jsi::Runtime &rt, decltype(types.errorCode) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double httpStatusToJs(jsi::Runtime &rt, decltype(types.httpStatus) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double startupMsToJs(jsi::Runtime &rt, decltype(types.startupMs) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double generationToJs(jsi::Runtime &rt, decltype(types.generation) value) {
+    return bridging::toJs(rt, value);
+  }
+#endif
+
+  static jsi::Object toJs(
+      jsi::Runtime &rt,
+      const T &value,
+      const std::shared_ptr<CallInvoker> &jsInvoker) {
+    auto result = facebook::jsi::Object(rt);
+    result.setProperty(rt, "id", bridging::toJs(rt, value.id, jsInvoker));
+    result.setProperty(rt, "status", bridging::toJs(rt, value.status, jsInvoker));
+    result.setProperty(rt, "positionMs", bridging::toJs(rt, value.positionMs, jsInvoker));
+    result.setProperty(rt, "durationMs", bridging::toJs(rt, value.durationMs, jsInvoker));
+    result.setProperty(rt, "bufferedMs", bridging::toJs(rt, value.bufferedMs, jsInvoker));
+    result.setProperty(rt, "playedMs", bridging::toJs(rt, value.playedMs, jsInvoker));
+    result.setProperty(rt, "muted", bridging::toJs(rt, value.muted, jsInvoker));
+    result.setProperty(rt, "errorCode", bridging::toJs(rt, value.errorCode, jsInvoker));
+    result.setProperty(rt, "httpStatus", bridging::toJs(rt, value.httpStatus, jsInvoker));
+    result.setProperty(rt, "startupMs", bridging::toJs(rt, value.startupMs, jsInvoker));
+    result.setProperty(rt, "generation", bridging::toJs(rt, value.generation, jsInvoker));
+    return result;
+  }
+};
+
+
+
+#pragma mark - NativePlaybackNativePlaybackSource
+
+template <typename P0, typename P1, typename P2, typename P3, typename P4, typename P5, typename P6, typename P7, typename P8, typename P9, typename P10, typename P11, typename P12>
+struct NativePlaybackNativePlaybackSource {
+  P0 id{};
+  P1 kind{};
+  P2 url{};
+  P3 title{};
+  P4 artist{};
+  P5 artworkUrl{};
+  P6 tokenValue{};
+  P7 tokenExpiresAt{};
+  P8 scopePrefix{};
+  P9 mediaOrigin{};
+  P10 maxVideoHeight{};
+  P11 loop{};
+  P12 reportingContext;
+  bool operator==(const NativePlaybackNativePlaybackSource &other) const {
+    return id == other.id && kind == other.kind && url == other.url && title == other.title && artist == other.artist && artworkUrl == other.artworkUrl && tokenValue == other.tokenValue && tokenExpiresAt == other.tokenExpiresAt && scopePrefix == other.scopePrefix && mediaOrigin == other.mediaOrigin && maxVideoHeight == other.maxVideoHeight && loop == other.loop && reportingContext == other.reportingContext;
+  }
+};
+
+template <typename T>
+struct NativePlaybackNativePlaybackSourceBridging {
+  static T types;
+
+  static T fromJs(
+      jsi::Runtime &rt,
+      const jsi::Object &value,
+      const std::shared_ptr<CallInvoker> &jsInvoker) {
+    T result{
+      bridging::fromJs<decltype(types.id)>(rt, value.getProperty(rt, "id"), jsInvoker),
+      bridging::fromJs<decltype(types.kind)>(rt, value.getProperty(rt, "kind"), jsInvoker),
+      bridging::fromJs<decltype(types.url)>(rt, value.getProperty(rt, "url"), jsInvoker),
+      bridging::fromJs<decltype(types.title)>(rt, value.getProperty(rt, "title"), jsInvoker),
+      bridging::fromJs<decltype(types.artist)>(rt, value.getProperty(rt, "artist"), jsInvoker),
+      bridging::fromJs<decltype(types.artworkUrl)>(rt, value.getProperty(rt, "artworkUrl"), jsInvoker),
+      bridging::fromJs<decltype(types.tokenValue)>(rt, value.getProperty(rt, "tokenValue"), jsInvoker),
+      bridging::fromJs<decltype(types.tokenExpiresAt)>(rt, value.getProperty(rt, "tokenExpiresAt"), jsInvoker),
+      bridging::fromJs<decltype(types.scopePrefix)>(rt, value.getProperty(rt, "scopePrefix"), jsInvoker),
+      bridging::fromJs<decltype(types.mediaOrigin)>(rt, value.getProperty(rt, "mediaOrigin"), jsInvoker),
+      bridging::fromJs<decltype(types.maxVideoHeight)>(rt, value.getProperty(rt, "maxVideoHeight"), jsInvoker),
+      bridging::fromJs<decltype(types.loop)>(rt, value.getProperty(rt, "loop"), jsInvoker),
+      bridging::fromJs<decltype(types.reportingContext)>(rt, value.getProperty(rt, "reportingContext"), jsInvoker)};
+    return result;
+  }
+
+#ifdef DEBUG
+  static jsi::String idToJs(jsi::Runtime &rt, decltype(types.id) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String kindToJs(jsi::Runtime &rt, decltype(types.kind) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String urlToJs(jsi::Runtime &rt, decltype(types.url) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String titleToJs(jsi::Runtime &rt, decltype(types.title) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String artistToJs(jsi::Runtime &rt, decltype(types.artist) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String artworkUrlToJs(jsi::Runtime &rt, decltype(types.artworkUrl) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String tokenValueToJs(jsi::Runtime &rt, decltype(types.tokenValue) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String tokenExpiresAtToJs(jsi::Runtime &rt, decltype(types.tokenExpiresAt) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String scopePrefixToJs(jsi::Runtime &rt, decltype(types.scopePrefix) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String mediaOriginToJs(jsi::Runtime &rt, decltype(types.mediaOrigin) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double maxVideoHeightToJs(jsi::Runtime &rt, decltype(types.maxVideoHeight) value) {
+    return bridging::toJs(rt, value);
+  }
+  static bool loopToJs(jsi::Runtime &rt, decltype(types.loop) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String reportingContextToJs(jsi::Runtime &rt, decltype(types.reportingContext) value) {
+    return bridging::toJs(rt, value);
+  }
+#endif
+
+  static jsi::Object toJs(
+      jsi::Runtime &rt,
+      const T &value,
+      const std::shared_ptr<CallInvoker> &jsInvoker) {
+    auto result = facebook::jsi::Object(rt);
+    result.setProperty(rt, "id", bridging::toJs(rt, value.id, jsInvoker));
+    result.setProperty(rt, "kind", bridging::toJs(rt, value.kind, jsInvoker));
+    result.setProperty(rt, "url", bridging::toJs(rt, value.url, jsInvoker));
+    result.setProperty(rt, "title", bridging::toJs(rt, value.title, jsInvoker));
+    result.setProperty(rt, "artist", bridging::toJs(rt, value.artist, jsInvoker));
+    result.setProperty(rt, "artworkUrl", bridging::toJs(rt, value.artworkUrl, jsInvoker));
+    result.setProperty(rt, "tokenValue", bridging::toJs(rt, value.tokenValue, jsInvoker));
+    result.setProperty(rt, "tokenExpiresAt", bridging::toJs(rt, value.tokenExpiresAt, jsInvoker));
+    result.setProperty(rt, "scopePrefix", bridging::toJs(rt, value.scopePrefix, jsInvoker));
+    result.setProperty(rt, "mediaOrigin", bridging::toJs(rt, value.mediaOrigin, jsInvoker));
+    result.setProperty(rt, "maxVideoHeight", bridging::toJs(rt, value.maxVideoHeight, jsInvoker));
+    result.setProperty(rt, "loop", bridging::toJs(rt, value.loop, jsInvoker));
+    result.setProperty(rt, "reportingContext", bridging::toJs(rt, value.reportingContext, jsInvoker));
+    return result;
+  }
+};
+
+
+template <typename T>
+class JSI_EXPORT NativePlaybackCxxSpec : public TurboModule {
+public:
+  static constexpr std::string_view kModuleName = "NitomPlayback";
+
+protected:
+  NativePlaybackCxxSpec(std::shared_ptr<CallInvoker> jsInvoker) : TurboModule(std::string{NativePlaybackCxxSpec::kModuleName}, jsInvoker) {
+    methodMap_["load"] = MethodMetadata {.argCount = 3, .invoker = __load};
+    methodMap_["setPreloads"] = MethodMetadata {.argCount = 2, .invoker = __setPreloads};
+    methodMap_["play"] = MethodMetadata {.argCount = 0, .invoker = __play};
+    methodMap_["pause"] = MethodMetadata {.argCount = 0, .invoker = __pause};
+    methodMap_["seekTo"] = MethodMetadata {.argCount = 1, .invoker = __seekTo};
+    methodMap_["setMuted"] = MethodMetadata {.argCount = 1, .invoker = __setMuted};
+    methodMap_["setVideoEnabled"] = MethodMetadata {.argCount = 1, .invoker = __setVideoEnabled};
+    methodMap_["setForeground"] = MethodMetadata {.argCount = 1, .invoker = __setForeground};
+    methodMap_["getSnapshot"] = MethodMetadata {.argCount = 0, .invoker = __getSnapshot};
+    methodMap_["release"] = MethodMetadata {.argCount = 0, .invoker = __release};
+    methodMap_["getRecoveryCheckpoint"] = MethodMetadata {.argCount = 0, .invoker = __getRecoveryCheckpoint};
+    methodMap_["clearRecoveryCheckpoint"] = MethodMetadata {.argCount = 1, .invoker = __clearRecoveryCheckpoint};
+  }
+  
+private:
+  static jsi::Value __load(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::load) == 4,
+      "Expected load(...) to have 4 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::load,  static_cast<NativePlaybackCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asObject(rt),
+      count <= 1 ? throw jsi::JSError(rt, "Expected argument in position 1 to be passed") : args[1].asBool(),
+      count <= 2 ? throw jsi::JSError(rt, "Expected argument in position 2 to be passed") : args[2].asNumber());
+  }
+
+  static jsi::Value __setPreloads(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::setPreloads) == 3,
+      "Expected setPreloads(...) to have 3 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::setPreloads,  static_cast<NativePlaybackCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asObject(rt).asArray(rt),
+      count <= 1 ? throw jsi::JSError(rt, "Expected argument in position 1 to be passed") : args[1].asNumber());
+  }
+
+  static jsi::Value __play(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* /*args*/, size_t /*count*/) {
+    static_assert(
+      bridging::getParameterCount(&T::play) == 1,
+      "Expected play(...) to have 1 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::play,  static_cast<NativePlaybackCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule));
+  }
+
+  static jsi::Value __pause(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* /*args*/, size_t /*count*/) {
+    static_assert(
+      bridging::getParameterCount(&T::pause) == 1,
+      "Expected pause(...) to have 1 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::pause,  static_cast<NativePlaybackCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule));
+  }
+
+  static jsi::Value __seekTo(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::seekTo) == 2,
+      "Expected seekTo(...) to have 2 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::seekTo,  static_cast<NativePlaybackCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asNumber());
+  }
+
+  static jsi::Value __setMuted(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::setMuted) == 2,
+      "Expected setMuted(...) to have 2 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::setMuted,  static_cast<NativePlaybackCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asBool());
+  }
+
+  static jsi::Value __setVideoEnabled(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::setVideoEnabled) == 2,
+      "Expected setVideoEnabled(...) to have 2 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::setVideoEnabled,  static_cast<NativePlaybackCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asBool());
+  }
+
+  static jsi::Value __setForeground(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::setForeground) == 2,
+      "Expected setForeground(...) to have 2 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::setForeground,  static_cast<NativePlaybackCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asBool());
+  }
+
+  static jsi::Value __getSnapshot(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* /*args*/, size_t /*count*/) {
+    static_assert(
+      bridging::getParameterCount(&T::getSnapshot) == 1,
+      "Expected getSnapshot(...) to have 1 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::getSnapshot,  static_cast<NativePlaybackCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule));
+  }
+
+  static jsi::Value __release(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* /*args*/, size_t /*count*/) {
+    static_assert(
+      bridging::getParameterCount(&T::release) == 1,
+      "Expected release(...) to have 1 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::release,  static_cast<NativePlaybackCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule));
+  }
+
+  static jsi::Value __getRecoveryCheckpoint(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* /*args*/, size_t /*count*/) {
+    static_assert(
+      bridging::getParameterCount(&T::getRecoveryCheckpoint) == 1,
+      "Expected getRecoveryCheckpoint(...) to have 1 parameters");
+    return bridging::callFromJs<jsi::String>(rt, &T::getRecoveryCheckpoint,  static_cast<NativePlaybackCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule));
+  }
+
+  static jsi::Value __clearRecoveryCheckpoint(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::clearRecoveryCheckpoint) == 2,
+      "Expected clearRecoveryCheckpoint(...) to have 2 parameters");
+    bridging::callFromJs<void>(rt, &T::clearRecoveryCheckpoint,  static_cast<NativePlaybackCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt));return jsi::Value::undefined();
+  }
+};
+
 } // namespace facebook::react

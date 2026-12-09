@@ -91,7 +91,153 @@ namespace facebook::react {
     NativeGoogleSignInSpecJSI(const ObjCTurboModule::InitParams &params);
   };
 } // namespace facebook::react
+namespace JS {
+  namespace NativePlayback {
+    struct NativePlaybackSource {
+      NSString *id_() const;
+      NSString *kind() const;
+      NSString *url() const;
+      NSString *title() const;
+      NSString *artist() const;
+      NSString *artworkUrl() const;
+      NSString *tokenValue() const;
+      NSString *tokenExpiresAt() const;
+      NSString *scopePrefix() const;
+      NSString *mediaOrigin() const;
+      double maxVideoHeight() const;
+      bool loop() const;
+      NSString *reportingContext() const;
+
+      NativePlaybackSource(NSDictionary *const v) : _v(v) {}
+    private:
+      NSDictionary *_v;
+    };
+  }
+}
+
+@interface RCTCxxConvert (NativePlayback_NativePlaybackSource)
++ (RCTManagedPointer *)JS_NativePlayback_NativePlaybackSource:(id)json;
+@end
+@protocol NativePlaybackSpec <RCTBridgeModule, RCTTurboModule>
+
+- (void)load:(JS::NativePlayback::NativePlaybackSource &)source
+    autoplay:(BOOL)autoplay
+  positionMs:(double)positionMs
+     resolve:(RCTPromiseResolveBlock)resolve
+      reject:(RCTPromiseRejectBlock)reject;
+- (void)setPreloads:(NSArray *)sources
+              limit:(double)limit
+            resolve:(RCTPromiseResolveBlock)resolve
+             reject:(RCTPromiseRejectBlock)reject;
+- (void)play:(RCTPromiseResolveBlock)resolve
+      reject:(RCTPromiseRejectBlock)reject;
+- (void)pause:(RCTPromiseResolveBlock)resolve
+       reject:(RCTPromiseRejectBlock)reject;
+- (void)seekTo:(double)positionMs
+       resolve:(RCTPromiseResolveBlock)resolve
+        reject:(RCTPromiseRejectBlock)reject;
+- (void)setMuted:(BOOL)muted
+         resolve:(RCTPromiseResolveBlock)resolve
+          reject:(RCTPromiseRejectBlock)reject;
+- (void)setVideoEnabled:(BOOL)enabled
+                resolve:(RCTPromiseResolveBlock)resolve
+                 reject:(RCTPromiseRejectBlock)reject;
+- (void)setForeground:(BOOL)foreground
+              resolve:(RCTPromiseResolveBlock)resolve
+               reject:(RCTPromiseRejectBlock)reject;
+- (void)getSnapshot:(RCTPromiseResolveBlock)resolve
+             reject:(RCTPromiseRejectBlock)reject;
+- (void)release:(RCTPromiseResolveBlock)resolve
+         reject:(RCTPromiseRejectBlock)reject;
+- (NSString *)getRecoveryCheckpoint;
+- (void)clearRecoveryCheckpoint:(NSString *)attemptId;
+
+@end
+
+@interface NativePlaybackSpecBase : NSObject {
+@protected
+facebook::react::EventEmitterCallback _eventEmitterCallback;
+}
+- (void)setEventEmitterCallback:(EventEmitterCallbackWrapper *)eventEmitterCallbackWrapper;
 
 
+@end
+
+namespace facebook::react {
+  /**
+   * ObjC++ class for module 'NativePlayback'
+   */
+  class JSI_EXPORT NativePlaybackSpecJSI : public ObjCTurboModule {
+  public:
+    NativePlaybackSpecJSI(const ObjCTurboModule::InitParams &params);
+  };
+} // namespace facebook::react
+
+
+inline NSString *JS::NativePlayback::NativePlaybackSource::id_() const
+{
+  id const p = _v[@"id"];
+  return RCTBridgingToString(p);
+}
+inline NSString *JS::NativePlayback::NativePlaybackSource::kind() const
+{
+  id const p = _v[@"kind"];
+  return RCTBridgingToString(p);
+}
+inline NSString *JS::NativePlayback::NativePlaybackSource::url() const
+{
+  id const p = _v[@"url"];
+  return RCTBridgingToString(p);
+}
+inline NSString *JS::NativePlayback::NativePlaybackSource::title() const
+{
+  id const p = _v[@"title"];
+  return RCTBridgingToString(p);
+}
+inline NSString *JS::NativePlayback::NativePlaybackSource::artist() const
+{
+  id const p = _v[@"artist"];
+  return RCTBridgingToString(p);
+}
+inline NSString *JS::NativePlayback::NativePlaybackSource::artworkUrl() const
+{
+  id const p = _v[@"artworkUrl"];
+  return RCTBridgingToString(p);
+}
+inline NSString *JS::NativePlayback::NativePlaybackSource::tokenValue() const
+{
+  id const p = _v[@"tokenValue"];
+  return RCTBridgingToString(p);
+}
+inline NSString *JS::NativePlayback::NativePlaybackSource::tokenExpiresAt() const
+{
+  id const p = _v[@"tokenExpiresAt"];
+  return RCTBridgingToString(p);
+}
+inline NSString *JS::NativePlayback::NativePlaybackSource::scopePrefix() const
+{
+  id const p = _v[@"scopePrefix"];
+  return RCTBridgingToString(p);
+}
+inline NSString *JS::NativePlayback::NativePlaybackSource::mediaOrigin() const
+{
+  id const p = _v[@"mediaOrigin"];
+  return RCTBridgingToString(p);
+}
+inline double JS::NativePlayback::NativePlaybackSource::maxVideoHeight() const
+{
+  id const p = _v[@"maxVideoHeight"];
+  return RCTBridgingToDouble(p);
+}
+inline bool JS::NativePlayback::NativePlaybackSource::loop() const
+{
+  id const p = _v[@"loop"];
+  return RCTBridgingToBool(p);
+}
+inline NSString *JS::NativePlayback::NativePlaybackSource::reportingContext() const
+{
+  id const p = _v[@"reportingContext"];
+  return RCTBridgingToString(p);
+}
 NS_ASSUME_NONNULL_END
 #endif // NitomSpec_H

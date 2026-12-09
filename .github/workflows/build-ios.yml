@@ -30,6 +30,7 @@ jobs:
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
       NITOM_PREBUILT_IOS: '1'
+      NITOM_CACHE: ${{ github.workspace }}/.cache
       npm_config_cache: ${{ github.workspace }}/.cache/npm
       BUNDLE_PATH: ${{ github.workspace }}/.cache/bundle
       BUNDLE_USER_HOME: ${{ github.workspace }}/.cache/bundler
@@ -57,6 +58,8 @@ jobs:
           bundler-cache: false
       - name: Install locked npm dependencies
         run: npm ci --no-audit --no-fund
+      - name: Test native playback URL and recovery policy
+        run: node ios/tests/run-playback-policy-tests.mjs
       - name: Build device Release and package unsigned IPA
         run: node scripts/build-ios.mjs
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0

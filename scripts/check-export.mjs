@@ -47,6 +47,7 @@ export function allowedExportPath(file) {
   if (STATIC.has(file)) return true;
   if (/^ios\/(?:Podfile(?:\.lock)?|\.xcode\.env)$/.test(file)) return true;
   if (file === 'ios/bundle-nitom.sh') return true;
+  if (file === 'ios/tests/PlaybackPolicyTests.mm' || file === 'ios/tests/run-playback-policy-tests.mjs') return true;
   if (/^ios\/Config\/(?:Debug|Release|Public)\.xcconfig$/.test(file)) return true;
   if (/^ios\/Nitom\/Fonts\/(?:Inter|Unbounded)-OFL\.txt$/.test(file)) return true;
   if (file === 'ios/prebuilt/main.jsbundle') return true;

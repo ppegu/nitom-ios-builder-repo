@@ -18,6 +18,7 @@ const STATIC = new Set([
   'export-manifest.json',
   'scripts/check-export.mjs',
   'scripts/build-ios.mjs',
+  'tools/run.mjs',
 ]);
 const NATIVE_EXT =
   /\.(?:h|m|mm|cpp|swift|plist|storyboard|xcprivacy|entitlements|xcconfig|xcscheme|pbxproj|json|png|jpg|jpeg|webp|svg|ttf|otf)$/i;
@@ -111,6 +112,7 @@ export function auditExport(root, { checkManifest = true } = {}) {
     if (file !== 'export-manifest.json') hashes[file] = sha256(bytes);
   }
   for (const required of [
+    'tools/run.mjs',
     'package.json',
     'package-lock.json',
     'ios/Podfile',

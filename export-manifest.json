@@ -8,12 +8,12 @@
   "reactNative": "0.85.3",
   "sha256": {
     ".gitattributes": "00bae4db5fb778211173357ebef2abe9097a7b7325cf700f147368a4dcca08c0",
-    ".github/workflows/build-ios.yml": "4ab1d2a0248bc70e3f89f7fc592e1030775243587e1fb839c8265c89493b5d69",
+    ".github/workflows/build-ios.yml": "f59aa46b9d27567c00bceeab1fe9b8422897e382ef2366a6ce633af462d553c1",
     ".gitignore": "dd9dc4325195094ce131ec44911ca2ef07adc5637589008c87a90e04d93dc712",
     ".npmrc": "8ac8bfe8e5820d769e95b9d619ba63e0a94eb9dcc4acc80236f568ebddfc3cd7",
     "Gemfile": "ae5356c1d4f6507dff02f1663e7b24c2bea1472107bb66d62a85fbd336eca875",
     "Gemfile.lock": "f58bb10faad0aea8aa2c8f3dacd9695f013c543e06d17f6f23fbd1c87e14f8e3",
-    "README.md": "c3da0a3746bacee9163e960e01370bb530d7bae9dd664b67551a5b0f819f0a9c",
+    "README.md": "66757180b6cef0a3181d89d5a32f645100e87342b42dc8861855a7002b5ecc30",
     "ios/.xcode.env": "d443202aa7349816e4d827d25a8c749e4ce610784f26a5c08002531f24ca5dbb",
     "ios/Config/Debug.xcconfig": "4087bb64685700bd4d68b17c19e60a937e1ba21d46787abc4f455ba6d9da5094",
     "ios/Config/Public.xcconfig": "eb5be2bcda752c8d0eda05d23441c0192506aed67049789779f6f15d0d71f83f",
@@ -77,6 +77,8 @@
     "package-lock.json": "d0dbcc9dacd5751435077dc9f43700225554f116a65800312cd51e49ab37c95c",
     "package.json": "108855514565aa82f4dc366e74a61cb81f55b647b99f3433a66aad958a550b83",
     "scripts/build-ios.mjs": "eff5e1f44f74d49d870146cb65a38d517836c5d7d64794c3491b9f40f897c310",
-    "scripts/check-export.mjs": "425b5a48add6e6697f44e483fabfe8e961207f0d36e729031ca7763750b3da25"
-  }
+    "scripts/check-export.mjs": "2a99a79c7d1b9ecc0f1acc5ec68b981b7e0c61de777daa41b5570f39d0f3fea2",
+    "tools/run.mjs": "1e283511fb1dda421bc1c6d9c59cedcb433251415cf372f8c7797e2a077b79a0"
+  },
+  "buildToolsRefreshedAt": "2026-12-09T04:47:20.526Z"
 }

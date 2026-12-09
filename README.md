@@ -51,7 +51,11 @@ are absent, compiles with the pinned Hermes compiler and generates native interf
 `native-specs` dependency contains generated ObjC++ headers/code plus codegen provider metadata; dependency codegen
 still runs on macOS from public npm packages. There are no raw private TurboModule TS specs here.
 
-Before publishing, run `node scripts/check-export.mjs .` on a clean export. It rejects non-allowlisted files,
+Run commands through this repository's dependency-free `tools/run.mjs`; it keeps npm, Ruby, CocoaPods and
+temporary files in the owning cache. A registered sibling workspace shares its `.cache`; an independent
+cloud checkout uses this repository's `.cache`.
+
+Before publishing, run `node tools/run.mjs node scripts/check-export.mjs .` on a clean export. It rejects non-allowlisted files,
 symlinks, app sources/maps, credential patterns, local absolute paths, private package resolutions and changed/missing
 manifest files. This is a conservative automated check, not a guarantee that every possible secret can be detected.
 Review the complete staged Git file list as well. Run the audit before dependency installation adds ignored outputs.

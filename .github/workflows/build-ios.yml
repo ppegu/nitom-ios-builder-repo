@@ -53,18 +53,18 @@ jobs:
           node-version: '22.22.2'
           package-manager-cache: false
       - name: Reject files outside the public export
-        run: node scripts/check-export.mjs .
+        run: node tools/run.mjs node scripts/check-export.mjs .
       - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
         with:
           ruby-version: '3.3.12'
           bundler: '4.0.19'
           bundler-cache: false
       - name: Install locked npm dependencies
-        run: npm ci --no-audit --no-fund
+        run: node tools/run.mjs npm ci --no-audit --no-fund
       - name: Test native playback URL and recovery policy
-        run: node ios/tests/run-playback-policy-tests.mjs
+        run: node tools/run.mjs node ios/tests/run-playback-policy-tests.mjs
       - name: Build device Release and package unsigned IPA
-        run: node scripts/build-ios.mjs
+        run: node tools/run.mjs node scripts/build-ios.mjs
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: Nitom-unsigned-ios-${{ github.run_number }}

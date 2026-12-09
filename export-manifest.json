@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "builtAt": "2026-12-09T02:43:55.987Z",
+  "builtAt": "2026-12-09T03:22:21.178Z",
   "platform": "ios",
   "dev": false,
   "minified": true,
@@ -12,7 +12,7 @@
     ".gitignore": "dd9dc4325195094ce131ec44911ca2ef07adc5637589008c87a90e04d93dc712",
     ".npmrc": "8ac8bfe8e5820d769e95b9d619ba63e0a94eb9dcc4acc80236f568ebddfc3cd7",
     "Gemfile": "ae5356c1d4f6507dff02f1663e7b24c2bea1472107bb66d62a85fbd336eca875",
-    "README.md": "d582afae8c9cfa748ef6e3b309a68a920c3714618e6e41ce8a5a95a4661883e2",
+    "README.md": "da5c0d9c29cacab9f80ee99adfdf8bd0306f3914d639e4af62271ab36cbf3f3e",
     "ios/.xcode.env": "d443202aa7349816e4d827d25a8c749e4ce610784f26a5c08002531f24ca5dbb",
     "ios/Config/Debug.xcconfig": "1e30a00edbe2b762d4b98cfa8dad262920776c82ae71816776dc3bea93f154af",
     "ios/Config/Public.xcconfig": "e529e6f84564409fc15858e950da654d0c8fbe49e79d16a21a92997f041f8b1c",
@@ -61,7 +61,7 @@
     "ios/Nitom/NitomPlaybackRecovery.mm": "6428d254a286e6002222bf947d4486a0854bcfc0bdcedb20f07de8091f5620d4",
     "ios/Nitom/NitomVideoView.mm": "3913346adbfa6345be8020a6802faa2e3fec2b413b55d47faf18b7b8f6bce214",
     "ios/Nitom/PrivacyInfo.xcprivacy": "b9289ecfec677540a293fba948db7268c02b1d44943fa66b1e7a85ba0c31a252",
-    "ios/Podfile": "e631a8aea37da2dca47042a70c5df5f5d4b39c40e97f5a0f1d22570a62529f20",
+    "ios/Podfile": "4472dd65a0c409b3b20b2f9b09f7bcde82c4d2974688a6bc383e0adae14fd602",
     "ios/bundle-nitom.sh": "d3513361a5823c9d6ad6920596afa8790f06e08562c06113f94857881460191f",
     "ios/prebuilt/main.jsbundle": "f02eb777b432d9efb02c173b732bcd7c1b2e0f4e05c31ce29584e04e5c5f3776",
     "ios/tests/MediaCacheTests.mm": "bb18e77c40d0fd84d7e0804ff86a21a127dabf2758e5c9272d127ff8107a2399",
@@ -77,5 +77,5 @@
     "scripts/build-ios.mjs": "eff5e1f44f74d49d870146cb65a38d517836c5d7d64794c3491b9f40f897c310",
     "scripts/check-export.mjs": "425b5a48add6e6697f44e483fabfe8e961207f0d36e729031ca7763750b3da25"
   },
-  "buildToolsRefreshedAt": "2026-12-09T03:14:34.499Z"
+  "buildToolsRefreshedAt": "2026-12-09T03:25:44.557Z"
 }

@@ -5,9 +5,15 @@ native iOS sources, generated native module interfaces, assets, dependency manif
 no original app JavaScript/TypeScript, app source maps, backend, private product documentation or signing secrets.
 Compiled code can still be inspected or reverse engineered; minification and bytecode are not secrecy guarantees.
 
-**Preparation status, 2026-12-09:** the intended public destination is `ppegu/nitom-ios-builder-repo`, owned by
-`ppegu`. The local export is audited and ready; authenticated repository creation/push and the first macOS Actions
-run are pending. No macOS-built IPA exists or has been validated at this handoff.
+**Build status, 2026-12-09:** the audited builder is published at
+[`ppegu/nitom-ios-builder-repo`](https://github.com/ppegu/nitom-ios-builder-repo).
+The [first macOS run](https://github.com/ppegu/nitom-ios-builder-repo/actions/runs/48219121096) passed the native
+Foundation harness: 64 policy and 70 cache assertions in each of Release and Debug, 268 total. It then stopped at
+the Bundler version-output check. That check was corrected in `7b43459`. The
+[second run](https://github.com/ppegu/nitom-ios-builder-repo/actions/runs/48219426655) passed the same native harness
+and reached CocoaPods, where static Swift dependencies required modular headers. The Podfile now explicitly
+enables modules for GoogleUtilities and RecaptchaInterop; the next run will test this fix. A successful Xcode app
+build and validated IPA are not established yet. No real API URL or Google OAuth client IDs are configured.
 
 ## Build and install
 
@@ -18,8 +24,10 @@ run are pending. No macOS-built IPA exists or has been validated at this handoff
 2. Download the `Nitom-unsigned-ios-…` artifact after a successful run. It contains `Nitom-unsigned.ipa`, build hashes
    and the resolved Ruby/Pod lockfiles. The archive contains `Payload/Nitom.app`, built for a physical iOS device in
    Release mode. It is deliberately unsigned, so it cannot be installed directly.
-3. On your own computer, open the IPA in Sideloadly and connect your device. Re-sign with your own Apple account and
-   install there. Do not give this public repository or its Actions workflow your Apple ID, password, certificate,
+3. Extract the downloaded artifact, then open `Nitom-unsigned.ipa` in [Sideloadly](https://sideloadly.io/index.html)
+   on your own computer. Connect and select your iPhone, choose the IPA, enter your own Apple account and start the
+   local signing/install flow. Follow Sideloadly's device pairing and
+   [Developer Mode guidance](https://sideloadly.io/faq) if prompted. Do not give this public repository or its Actions workflow your Apple ID, password, certificate,
    provisioning profile or app-specific password. The workflow does not use any Apple account.
 
 Signing with a personal team has Apple's expiry/device/capability limitations. Push notifications, associated domains,
@@ -52,11 +60,12 @@ when their locks are absent and reports `hadRubyLock`/`hadPodLock` as false. Cop
 the private app (`Gemfile.lock`, `ios/Podfile.lock`), then export again. Later builds freeze Ruby and use Pod deployment
 mode. A first unlocked dependency resolution is not a reproducible locked native build.
 
-No native macOS build is established by this repository's generation on Windows. Check the actual Actions result
-and test the resulting app on a device before claiming iOS completion. Build artifacts expire after seven days.
+The real macOS Foundation/cache harness result above establishes execution of those native tests. It does not
+establish compilation of the complete app, AVPlayer integration or an installable artifact. Check the actual
+Actions result and test the resulting app on a device before claiming iOS completion. Build artifacts expire after seven days.
 
 Before archiving, Actions compiles and executes the native Foundation-only playback URL, listening-clock and
-recovery-checkpoint policy tests in both Debug and Release. This native test source and its build script are
+recovery-checkpoint and persistent-cache tests in both Debug and Release. This native test source and its build script are
 included in the public export; they contain no app JavaScript or TypeScript source. The full archive step also
 compiles the AVPlayer bridge and video surface, which these standalone policy tests do not exercise.
 

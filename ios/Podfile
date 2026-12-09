@@ -19,6 +19,9 @@ target 'Nitom' do
 
   # Version 9 introduced nonce-bound ID tokens. The API rejects an earlier sign-in challenge's token.
   pod 'GoogleSignIn', '9.0.0'
+  # AppCheckCore is Swift; these transitive dependencies need modules in the static-library RN host.
+  pod 'GoogleUtilities', :modular_headers => true
+  pod 'RecaptchaInterop', :modular_headers => true
 
   use_react_native!(
     :path => config[:reactNativePath],

@@ -7,13 +7,13 @@ Compiled code can still be inspected or reverse engineered; minification and byt
 
 **Build status, 2026-12-09:** the audited builder is published at
 [`ppegu/nitom-ios-builder-repo`](https://github.com/ppegu/nitom-ios-builder-repo).
-The [first macOS run](https://github.com/ppegu/nitom-ios-builder-repo/actions/runs/48219121096) passed the native
-Foundation harness: 64 policy and 70 cache assertions in each of Release and Debug, 268 total. It then stopped at
-the Bundler version-output check. That check was corrected in `7b43459`. The
-[second run](https://github.com/ppegu/nitom-ios-builder-repo/actions/runs/48219426655) passed the same native harness
-and reached CocoaPods, where static Swift dependencies required modular headers. The Podfile now explicitly
-enables modules for GoogleUtilities and RecaptchaInterop; the next run will test this fix. A successful Xcode app
-build and validated IPA are not established yet. No real API URL or Google OAuth client IDs are configured.
+The [first successful macOS build](https://github.com/ppegu/nitom-ios-builder-repo/actions/runs/48220854309) passed
+the native Foundation harness (64 policy and 70 cache assertions in each of Release and Debug, 268 total), compiled
+the physical-device arm64 Release app with Xcode 26.3 and produced `Nitom-unsigned.ipa`. The downloaded IPA passed
+archive, arm64 executable, compiled Hermes/assets and unsigned-package verification; its SHA-256 is
+`4bdf4174eb6a77891bc12af34e086516b047a07e9134896a2dbd5aee3ae835f5`. The resolved Ruby and Pod lockfiles have been
+captured for subsequent locked builds. No real API URL or Google OAuth client IDs were configured in that build;
+Sideloadly installation and on-device sign-in/playback acceptance remain pending.
 
 ## Build and install
 

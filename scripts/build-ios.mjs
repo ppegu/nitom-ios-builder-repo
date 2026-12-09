@@ -52,6 +52,14 @@ export function publicBuildSettings(env) {
     configured: { api: Boolean(api), googleSignIn: Boolean(ios && web) },
   };
 }
+export function validateToolchain({ xcode, ruby, bundler }) {
+  if (!xcode.startsWith('Xcode 26.3\n')) throw new Error(`Expected Xcode 26.3, found ${xcode}`);
+  // Bundler 4 prints the version alone; earlier releases prefixed it with "Bundler version".
+  const bundlerVersion = /^(?:Bundler version )?(\d+\.\d+\.\d+)$/.exec(bundler)?.[1];
+  if (ruby !== '3.3.12' || bundlerVersion !== '4.0.19')
+    throw new Error(`Expected Ruby 3.3.12 and Bundler 4.0.19; found ${ruby}, ${bundler}`);
+  return { xcode, ruby, bundler: bundlerVersion };
+}
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     if (process.platform !== 'darwin')
@@ -76,12 +84,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       if (actual !== hash) throw new Error(`Export input changed: ${file}`);
     }
     const xcode = run('xcodebuild', ['-version'], ROOT, true);
-    if (!xcode.startsWith('Xcode 26.3\n')) throw new Error(`Expected Xcode 26.3, found ${xcode}`);
     const ruby = run('ruby', ['-e', 'print RUBY_VERSION'], ROOT, true);
-    const bundler = run('bundle', ['--version'], ROOT, true);
-    if (ruby !== '3.3.12' || bundler !== 'Bundler version 4.0.19') {
-      throw new Error(`Expected Ruby 3.3.12 and Bundler 4.0.19; found ${ruby}, ${bundler}`);
-    }
+    const bundlerOutput = run('bundle', ['--version'], ROOT, true);
+    const { bundler } = validateToolchain({ xcode, ruby, bundler: bundlerOutput });
     const settings = publicBuildSettings(process.env);
     const rubyLocked = fs.existsSync(path.join(ROOT, 'Gemfile.lock'));
     if (rubyLocked) process.env.BUNDLE_FROZEN = 'true';

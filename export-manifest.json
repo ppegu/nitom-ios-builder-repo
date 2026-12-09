@@ -74,7 +74,8 @@
     "native-specs/package.json": "7e05d1503bc2644b269d4eba33f492c627945f6652d5d869d156e043167d3d39",
     "package-lock.json": "d0dbcc9dacd5751435077dc9f43700225554f116a65800312cd51e49ab37c95c",
     "package.json": "108855514565aa82f4dc366e74a61cb81f55b647b99f3433a66aad958a550b83",
-    "scripts/build-ios.mjs": "e097023689b4271d062c5077403fc5b392004855df207607e6036e9546f1f3fd",
+    "scripts/build-ios.mjs": "eff5e1f44f74d49d870146cb65a38d517836c5d7d64794c3491b9f40f897c310",
     "scripts/check-export.mjs": "425b5a48add6e6697f44e483fabfe8e961207f0d36e729031ca7763750b3da25"
-  }
+  },
+  "buildToolsRefreshedAt": "2026-12-09T03:14:34.499Z"
 }

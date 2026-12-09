@@ -13,7 +13,7 @@ enum NitomInstallState {
     excluded.isExcludedFromBackup = true
     try installDirectory.setResourceValues(excluded)
     let marker = installDirectory.appendingPathComponent("installation")
-    let anchorService = "in.nitom.app.installation"
+    let anchorService = "app.nitom.mobile.installation"
     let anchorQuery: [String: Any] = [
       kSecClass as String: kSecClassGenericPassword,
       kSecAttrService as String: anchorService,
@@ -37,7 +37,7 @@ enum NitomInstallState {
 
     if isNewInstall {
       // Keychain can survive uninstall. Delete only Nitom's session services, never unrelated credentials.
-      for service in ["in.nitom.app.session", "in.nitom.app.pendingSignOut", "in.nitom.app.feedWarm"] {
+      for service in ["app.nitom.mobile.session", "app.nitom.mobile.pendingSignOut", "app.nitom.mobile.feedWarm"] {
         let query: [String: Any] = [
           kSecClass as String: kSecClassGenericPassword,
           kSecAttrService as String: service,

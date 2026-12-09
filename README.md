@@ -15,10 +15,16 @@ archive, arm64 executable, compiled Hermes/assets and unsigned-package verificat
 captured for subsequent locked builds. No real API URL or Google OAuth client IDs were configured in that build;
 Sideloadly installation and on-device sign-in/playback acceptance remain pending.
 
+The current app bundle identifier is **`app.nitom.mobile`**, selected for the `nitom.app` domain. The first
+artifact above used a superseded development identifier. The manual workflow now has public staging API and
+Google iOS/web client defaults; check the latest Actions run for the rebuilt artifact and its configuration.
+The staging API base is `https://nitom-staging-api.pranpegu997.workers.dev/v1`. Real device acceptance remains
+separate from build and artifact verification.
+
 ## Build and install
 
-1. Open **Actions → Build unsigned iOS app → Run workflow**. Supply the public HTTPS API base URL (ending `/v1`)
-   and public Google iOS/web OAuth client IDs when available. These identifiers are not secrets; never enter a client
+1. Open **Actions → Build unsigned iOS app → Run workflow**. Review the prefilled public staging API base URL
+   (ending `/v1`) and Google iOS/web OAuth client IDs; override them for another environment. These identifiers are not secrets; never enter a client
    secret or token. Empty inputs produce an unconfigured build, recorded in `build-info.json`; real API/sign-in
    acceptance requires configured inputs. Pushes and pull requests do not start builds.
 2. Download the `Nitom-unsigned-ios-…` artifact after a successful run. It contains `Nitom-unsigned.ipa`, build hashes

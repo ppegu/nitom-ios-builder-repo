@@ -7,14 +7,17 @@ on:
         description: 'Public HTTPS API base URL ending /v1 (empty: network configuration absent)'
         type: string
         required: false
+        default: 'https://nitom-staging-api.pranpegu997.workers.dev/v1'
       google_ios_client_id:
         description: 'Public Google iOS OAuth client ID (not a client secret)'
         type: string
         required: false
+        default: '501035610963-avl46k30gl6dqcj3dqhq96jj30du72l7.apps.googleusercontent.com'
       google_web_client_id:
         description: 'Public Google web/server OAuth client ID (not a client secret)'
         type: string
         required: false
+        default: '501035610963-cuucc1crtgrbk90rhq7a0hn3m7emh1gd.apps.googleusercontent.com'
 
 permissions:
   contents: read

@@ -359,7 +359,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "in.nitom.app";
+				PRODUCT_BUNDLE_IDENTIFIER = "app.nitom.mobile";
 				PRODUCT_NAME = Nitom;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -389,7 +389,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "in.nitom.app";
+				PRODUCT_BUNDLE_IDENTIFIER = "app.nitom.mobile";
 				PRODUCT_NAME = Nitom;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_VERSION = 5.0;

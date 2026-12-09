@@ -1,2 +1,9 @@
 #include "../Pods/Target Support Files/Pods-Nitom/Pods-Nitom.release.xcconfig"
 #include "Public.xcconfig"
+// Staging is the current device-test environment; local/xcodebuild settings may override.
+NITOM_API_BASE_URL = https:/$()/nitom-staging-api.pranpegu997.workers.dev/v1
+// Public server audience for production Google ID tokens; local/xcodebuild settings may override.
+NITOM_GOOGLE_WEB_CLIENT_ID = 501035610963-cuucc1crtgrbk90rhq7a0hn3m7emh1gd.apps.googleusercontent.com
+NITOM_GOOGLE_IOS_CLIENT_ID = 501035610963-avl46k30gl6dqcj3dqhq96jj30du72l7.apps.googleusercontent.com
+NITOM_GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.501035610963-avl46k30gl6dqcj3dqhq96jj30du72l7
+#include? "Local.xcconfig"

@@ -84,7 +84,7 @@ static const NSUInteger NitomCacheMaximumClients = 12;
 {
   if ((self = [super init])) {
     _epoch = 1; _clients = 0; _listener = -1;
-    _queue = dispatch_queue_create("in.nitom.media-cache", DISPATCH_QUEUE_SERIAL);
+    _queue = dispatch_queue_create("app.nitom.mobile.media-cache", DISPATCH_QUEUE_SERIAL);
     _grants = [NSMutableDictionary new]; _fetches = [NSMutableDictionary new]; _tasks = [NSMutableDictionary new];
     _pending = [NSMutableArray new]; _sockets = [NSMutableSet new];
     _store = [[NitomMediaCacheStore alloc] initWithDirectory:directory capacity:256ULL * 1024 * 1024];

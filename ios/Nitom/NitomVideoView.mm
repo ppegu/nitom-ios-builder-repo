@@ -12,6 +12,7 @@
     self.isAccessibilityElement = NO; // The shared accessible page/controls describe this surface.
     _itemId = @"";
     _resizeMode = @"cover";
+    _surfaceRole = @"main";
     ((AVPlayerLayer *)self.layer).videoGravity = AVLayerVideoGravityResizeAspectFill;
   }
   return self;
@@ -26,6 +27,11 @@
   _resizeMode = [resizeMode copy] ?: @"cover";
   ((AVPlayerLayer *)self.layer).videoGravity = [_resizeMode isEqual:@"contain"] ?
     AVLayerVideoGravityResizeAspect : AVLayerVideoGravityResizeAspectFill;
+}
+- (void)setSurfaceRole:(NSString *)surfaceRole
+{
+  _surfaceRole = [surfaceRole isEqual:@"cover"] ? @"cover" : @"main";
+  [[NitomPlaybackEngine shared] updateVideoViews];
 }
 - (void)didMoveToWindow
 {
@@ -52,4 +58,5 @@ RCT_EXPORT_MODULE(NitomVideo)
 - (UIView *)view { return [[NitomVideoView alloc] initWithFrame:CGRectZero]; }
 RCT_EXPORT_VIEW_PROPERTY(itemId, NSString)
 RCT_EXPORT_VIEW_PROPERTY(resizeMode, NSString)
+RCT_EXPORT_VIEW_PROPERTY(surfaceRole, NSString)
 @end

@@ -2,6 +2,7 @@
 #import "NitomPlaybackEngine.h"
 #import "NitomPlaybackPolicy.h"
 #import "NitomPlaybackRecovery.h"
+#import "NitomMediaCache.h"
 
 #import <MediaPlayer/MediaPlayer.h>
 #import <Network/Network.h>
@@ -27,6 +28,7 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
 @property(nonatomic, strong) AVPlayer *player;
 @property(nonatomic) BOOL observing;
 @property(nonatomic) BOOL priming;
+@property(nonatomic, strong) NSURL *relayURL;
 @end
 @implementation NitomPreparedPlayback
 @end
@@ -52,6 +54,18 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
 - (void)installRemoteControls;
 - (void)updateNowPlaying;
 - (void)checkpoint;
+- (void)installActiveObservers;
+- (double)canonicalPosition;
+- (void)cancelSwitch;
+- (void)discardVisual;
+- (void)maintainVisual;
+- (void)prepareCover;
+- (void)pendingReady;
+- (void)commitSwitch:(NSUInteger)revision;
+- (void)fadeSwitch:(NSUInteger)revision;
+- (void)setVideoEnabled:(BOOL)enabled atPosition:(double)positionMs;
+- (void)visualSwitchFailed:(NSString *)code httpStatus:(NSInteger)status;
+- (void)waitForSwitchPlayback:(NSUInteger)revision alignments:(NSUInteger)alignments;
 @end
 
 @implementation NitomPlaybackEngine {
@@ -90,6 +104,23 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
   NSUInteger _networkRevision;
   NSString *_status;
   NSString *_errorCode;
+  NSString *_cacheOwner;
+  NSUInteger _cacheEpoch;
+  NSDictionary *_logicalSource;
+  NitomPreparedPlayback *_pendingMode;
+  NitomPreparedPlayback *_visual;
+  NSString *_visualKind;
+  NSString *_videoErrorCode;
+  BOOL _activeIsVideo;
+  BOOL _transitioning;
+  BOOL _pendingVideo;
+  BOOL _fading;
+  BOOL _visualSeeking;
+  BOOL _initialVideoRequested;
+  BOOL _coverAttempted;
+  NSUInteger _switchRevision;
+  double _fadeWall;
+  double _modeSeekPosition;
   NSInteger _httpStatus;
 }
 
@@ -138,6 +169,8 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
     engine->_cellular = nw_path_get_status(path) != nw_path_status_satisfied ||
       !nw_path_uses_interface_type(path, nw_interface_type_wifi);
     [engine trimPreloads:engine->_cellular ? 1 : 2];
+    if (engine->_cellular && [engine->_visualKind isEqual:@"cover"]) { [engine discardVisual]; }
+    if (!engine->_cellular) { engine->_coverAttempted = NO; [engine prepareCover]; }
   });
   nw_path_monitor_set_queue(_pathMonitor, dispatch_get_main_queue());
   nw_path_monitor_start(_pathMonitor);
@@ -145,9 +178,13 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
 
 - (NitomPreparedPlayback *)prepare:(NSDictionary *)source URL:(NSURL *)url
 {
+  NSMutableDictionary *cacheSource = [source mutableCopy]; cacheSource[@"_cacheEpoch"] = @(_cacheEpoch);
+  NSURL *relay = [NitomMediaCache.shared URLForSource:cacheSource owner:_cacheOwner];
+  if (!relay) { return nil; }
   NitomPreparedPlayback *slot = [NitomPreparedPlayback new];
   slot.source = source;
-  AVURLAsset *asset = [AVURLAsset URLAssetWithURL:url options:nil];
+  slot.relayURL = relay;
+  AVURLAsset *asset = [AVURLAsset URLAssetWithURL:relay options:nil];
   AVPlayerItem *item = [AVPlayerItem playerItemWithAsset:asset];
   item.preferredForwardBufferDuration = 6;
   double height = [source[@"maxVideoHeight"] doubleValue];
@@ -186,6 +223,7 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
   }
   [(AVURLAsset *)slot.player.currentItem.asset cancelLoading];
   [slot.player replaceCurrentItemWithPlayerItem:nil];
+  [NitomMediaCache.shared revokeURL:slot.relayURL];
 }
 
 - (void)trimPreloads:(NSUInteger)limit
@@ -203,10 +241,16 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
   NSAssert(NSThread.isMainThread, @"Playback state requires the main queue");
   NSUInteger maximum = _foreground && UIApplication.sharedApplication.applicationState == UIApplicationStateActive ?
     NitomPlaybackPreloadLimit(limit, _cellular) : 0;
+  if (!_cacheOwner.length) { maximum = 0; }
+  if (_visual || _pendingMode) { maximum = 0; }
   NSMutableArray<NSDictionary *> *admitted = [NSMutableArray new];
   NSMutableDictionary<NSString *, NSURL *> *urls = [NSMutableDictionary new];
-  for (id source in sources) {
+  for (id proposed in sources) {
     if (admitted.count >= maximum) { break; }
+    id source = proposed;
+    if (![proposed[@"kind"] isEqual:@"reel"] && [proposed[@"audioOnlyUrl"] length]) {
+      NSMutableDictionary *audio = [proposed mutableCopy]; audio[@"url"] = proposed[@"audioOnlyUrl"]; source = audio;
+    }
     NSURL *url = NitomPlaybackURL(source, errorCode);
     if (!url) { return NO; }
     NSString *itemId = source[@"id"];
@@ -222,6 +266,7 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
     if (!NitomSamePlaybackMedia(slot.source, source) || slot.player.currentItem.status == AVPlayerItemStatusFailed) { slot = nil; }
     if (slot) { [_preloads removeObjectForKey:itemId]; }
     else { slot = [self prepare:source URL:urls[itemId]]; }
+    if (!slot) { continue; }
     next[itemId] = slot;
     [order addObject:itemId];
   }
@@ -251,7 +296,18 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
 - (void)load:(NSDictionary *)source autoplay:(BOOL)autoplay positionMs:(double)positionMs
 {
   NSAssert(NSThread.isMainThread, @"Playback state requires the main queue");
+  [self cancelSwitch]; [self discardVisual];
   [self detachActive];
+  _logicalSource = [source copy];
+  _activeIsVideo = NO;
+  _videoEnabled = [source[@"kind"] isEqual:@"reel"];
+  _initialVideoRequested = [source[@"videoEnabled"] boolValue] && !_videoEnabled;
+  _videoErrorCode = @"";
+  _coverAttempted = NO;
+  _modeSeekPosition = NAN;
+  if (![source[@"kind"] isEqual:@"reel"] && [source[@"audioOnlyUrl"] length]) {
+    NSMutableDictionary *audio = [source mutableCopy]; audio[@"url"] = source[@"audioOnlyUrl"]; source = audio;
+  }
   ++_generation;
   ++_seekRevision;
   _wantsPlayback = autoplay;
@@ -264,6 +320,9 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
   _loadWall = _lastWall;
   _lastCheckpointWall = _lastWall;
   _reportingContext = NitomPlaybackReportingContext(source[@"reportingContext"], source[@"id"], source[@"kind"]);
+  NSString *owner = _reportingContext[@"owner"];
+  if (![_cacheOwner isEqual:owner]) { [self trimPreloads:0]; _cacheOwner = [owner copy]; }
+  _cacheEpoch = [source[@"_cacheEpoch"] unsignedIntegerValue];
   _reportingRevision = [source[@"_recoveryRevision"] unsignedIntegerValue];
   _startupMs = -1;
   _httpStatus = 0;
@@ -290,9 +349,17 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
     _preloadOrder = order;
     [slot.player cancelPendingPrerolls];
   } else { slot = [self prepare:source URL:url]; }
+  if (!slot) { [self fail:@"cache_unavailable" httpStatus:0]; return; }
   slot.source = source;
   _active = slot;
   slot.player.muted = _muted;
+  [self installActiveObservers];
+  if (!_initialVideoRequested) { [self prepareCover]; }
+}
+
+- (void)installActiveObservers
+{
+  NitomPreparedPlayback *slot = _active;
   [slot.player addObserver:self forKeyPath:@"timeControlStatus" options:NSKeyValueObservingOptionNew context:NitomPlayerStatusContext];
   __weak NitomPlaybackEngine *weakSelf = self;
   AVPlayerItem *item = slot.player.currentItem;
@@ -302,9 +369,18 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
     NitomPlaybackEngine *engine = weakSelf;
     if (!engine || engine->_active.player.currentItem != note.object) { return; }
     [engine sampleClock];
+    if (engine->_activeIsVideo && !engine->_endedAttempt && [engine canonicalPosition] * 1000 >= [engine->_logicalSource[@"durationMs"] doubleValue]) {
+      [engine->_active.player pause]; [engine cancelSwitch]; engine->_wantsPlayback = NO;
+      engine->_endedAttempt = YES; engine->_status = @"ended"; [engine checkpoint]; [engine deactivateAudio];
+    }
     [engine checkpoint];
+    if (engine->_activeIsVideo && engine->_logicalSource && [engine canonicalPosition] * 1000 < [engine->_logicalSource[@"durationMs"] doubleValue] - 250) {
+      engine->_status = @"buffering";
+      [engine setVideoEnabled:NO]; return;
+    }
     if ([engine->_active.source[@"loop"] boolValue] && engine->_wantsPlayback) { [engine seekTo:0]; }
     else {
+      [engine cancelSwitch];
       engine->_endedAttempt = ![engine->_active.source[@"loop"] boolValue];
       engine->_wantsPlayback = NO;
       engine->_status = @"ended";
@@ -328,6 +404,11 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
     NitomPlaybackEngine *engine = weakSelf;
     if (!engine || engine->_generation != observerGeneration || engine->_active.player.currentItem != item) { return; }
     [engine sampleClock];
+    if (engine->_activeIsVideo && !engine->_endedAttempt && [engine canonicalPosition] * 1000 >= [engine->_logicalSource[@"durationMs"] doubleValue]) {
+      [engine->_active.player pause]; [engine cancelSwitch]; engine->_wantsPlayback = NO;
+      engine->_endedAttempt = YES; engine->_status = @"ended"; [engine checkpoint]; [engine deactivateAudio];
+    }
+    [engine maintainVisual];
     if (CACurrentMediaTime() - engine->_lastCheckpointWall >= 5) { [engine checkpoint]; }
     if (CACurrentMediaTime() - engine->_lastNowPlayingWall >= 1) { [engine updateNowPlaying]; }
   }];
@@ -353,6 +434,23 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
 - (void)itemStatusChanged:(AVPlayerItem *)item
 {
   if (!item) { return; }
+  if (item == _pendingMode.player.currentItem) {
+    if (item.status == AVPlayerItemStatusFailed) {
+      NSInteger status = [self HTTPStatus:item];
+      [self visualSwitchFailed:status == 403 ? @"video_forbidden" : @"video_unavailable" httpStatus:status];
+    } else { [self pendingReady]; }
+    return;
+  }
+  if (item == _visual.player.currentItem) {
+    for (AVPlayerItemTrack *track in item.tracks) { if ([track.assetTrack.mediaType isEqual:AVMediaTypeAudio]) { track.enabled = NO; } }
+    if (item.status == AVPlayerItemStatusFailed) {
+      if ([_visualKind isEqual:@"seamless"]) {
+        _videoErrorCode = [self HTTPStatus:item] == 403 ? @"video_forbidden" : @"video_unavailable"; _videoEnabled = NO;
+      }
+      [self discardVisual];
+    } else { [self maintainVisual]; }
+    return;
+  }
   if (item == _active.player.currentItem) {
     if ([_status isEqual:@"error"]) { return; }
     if (item.status == AVPlayerItemStatusFailed) { [self failForItem:item]; return; }
@@ -361,7 +459,10 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
       _status = @"ready";
       [self applyVideoPolicy];
       if (_initialPositionMs > 0) { [self seekTo:_initialPositionMs]; }
-      else { [self resetClock]; [self playIfAllowed]; }
+      else {
+        [self resetClock]; [self playIfAllowed];
+        if (_initialVideoRequested) { _initialVideoRequested = NO; [self setVideoEnabled:YES]; }
+      }
     }
     return;
   }
@@ -395,8 +496,7 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
 - (BOOL)mayPlay
 {
   // Reels and visible video stop in the background. An audio-only music video may continue like a song.
-  return _foreground || [_active.source[@"kind"] isEqual:@"track"] ||
-    ([_active.source[@"kind"] isEqual:@"music_video"] && !_videoEnabled);
+  return _foreground || (![_active.source[@"kind"] isEqual:@"reel"] && !_videoEnabled);
 }
 
 - (void)playIfAllowed
@@ -410,12 +510,14 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
   _audioActive = YES;
   [self resetClock];
   [_active.player play];
+  [self maintainVisual];
 }
 
 - (void)play
 {
   if (!_active || _endedAttempt || [_status isEqual:@"error"]) { return; }
   _wantsPlayback = YES;
+  _coverAttempted = NO;
   if ([_status isEqual:@"ended"] && [_active.source[@"loop"] boolValue]) { [self seekTo:0]; }
   else { [self playIfAllowed]; }
 }
@@ -425,6 +527,9 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
   [self sampleClock];
   _wantsPlayback = NO;
   [_active.player pause];
+  [_visual.player pause];
+  [self cancelSwitch];
+  if ([_visualKind isEqual:@"cover"]) { [self discardVisual]; }
   if (_active && ![_status isEqual:@"error"] && ![_status isEqual:@"ended"]) { _status = @"paused"; }
   [self resetClock];
   [self deactivateAudio];
@@ -435,17 +540,22 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
 - (void)seekTo:(double)positionMs
 {
   if (!_active || _endedAttempt || !isfinite(positionMs) || [_status isEqual:@"error"]) { return; }
+  if (_activeIsVideo && positionMs + [_logicalSource[@"videoOffsetMs"] doubleValue] < 0) {
+    [self setVideoEnabled:NO atPosition:fmax(positionMs, 0)]; return;
+  }
   if (_active.player.currentItem.status != AVPlayerItemStatusReadyToPlay) {
     _initialPositionMs = fmax(positionMs, 0); return;
   }
   [self sampleClock];
+  [self cancelSwitch];
   _seeking = YES;
   [_active.player pause];
   [_active.player.currentItem cancelPendingSeeks];
   NSUInteger revision = ++_seekRevision;
   NSUInteger generation = _generation;
   double duration = CMTimeGetSeconds(_active.player.currentItem.duration);
-  double target = fmax(positionMs / 1000.0, 0);
+  double songTarget = fmin(fmax(positionMs, 0), [_logicalSource[@"durationMs"] doubleValue]) / 1000.0;
+  double target = fmax(songTarget + (_activeIsVideo ? [_logicalSource[@"videoOffsetMs"] doubleValue] / 1000.0 : 0), 0);
   if (isfinite(duration) && duration > 0) { target = fmin(target, duration); }
   __weak NitomPlaybackEngine *weakSelf = self;
   [_active.player seekToTime:CMTimeMakeWithSeconds(target, 1000) toleranceBefore:kCMTimeZero toleranceAfter:kCMTimeZero completionHandler:^(BOOL finished) {
@@ -458,12 +568,13 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
         engine->_status = @"paused";
         [engine playIfAllowed];
         [engine updateNowPlaying];
+        if (engine->_initialVideoRequested) { engine->_initialVideoRequested = NO; [engine setVideoEnabled:YES]; }
       }
     });
   }];
 }
 
-- (void)setMuted:(BOOL)muted { _muted = muted; _active.player.muted = muted; }
+- (void)setMuted:(BOOL)muted { _muted = muted; _active.player.muted = muted; _pendingMode.player.muted = muted; }
 
 - (void)applyVideoPolicy
 {
@@ -475,10 +586,184 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
 
 - (void)setVideoEnabled:(BOOL)enabled
 {
-  _videoEnabled = enabled;
-  [self applyVideoPolicy];
-  if (![self mayPlay]) { [self sampleClock]; [self checkpoint]; [_active.player pause]; [self resetClock]; [self deactivateAudio]; }
-  else { [self playIfAllowed]; }
+  [self setVideoEnabled:enabled atPosition:NAN];
+}
+- (void)setVideoEnabled:(BOOL)enabled atPosition:(double)positionMs
+{
+  if (!_active || _endedAttempt || [_logicalSource[@"kind"] isEqual:@"reel"]) { return; }
+  [self cancelSwitch];
+  _modeSeekPosition = positionMs;
+  _initialVideoRequested = NO;
+  _videoErrorCode = @"";
+  if (enabled == _videoEnabled) { if (!enabled) { [self prepareCover]; } return; }
+  if (enabled && (!_foreground || ![_logicalSource[@"videoUrl"] length] ||
+      ![@[@"seamless", @"crossfade"] containsObject:_logicalSource[@"videoSwitchMode"]])) {
+    _videoErrorCode = @"video_unavailable"; return;
+  }
+  [self discardVisual];
+  if (!enabled && !_activeIsVideo) { _videoEnabled = NO; [self updateVideoViews]; [self prepareCover]; return; }
+  [self trimPreloads:0];
+  NSMutableDictionary *source = [_logicalSource mutableCopy];
+  source[@"url"] = enabled ? source[@"videoUrl"] : source[@"audioOnlyUrl"];
+  if (enabled && [source[@"videoSwitchMode"] isEqual:@"seamless"]) { source[@"_videoOnly"] = @YES; }
+  _pendingVideo = enabled; _transitioning = YES;
+  _pendingMode = [self prepare:source URL:nil];
+  if (!_pendingMode) { [self visualSwitchFailed:@"video_unavailable" httpStatus:0]; return; }
+  NSUInteger revision = ++_switchRevision;
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+    if (self->_switchRevision == revision && self->_transitioning) { [self visualSwitchFailed:@"video_timeout" httpStatus:0]; }
+  });
+  [self pendingReady];
+}
+
+- (double)canonicalPosition
+{
+  double position = _active ? CMTimeGetSeconds(_active.player.currentTime) : 0;
+  if (_activeIsVideo) { position -= [_logicalSource[@"videoOffsetMs"] doubleValue] / 1000.0; }
+  return isfinite(position) ? fmax(position, 0) : 0;
+}
+
+- (void)cancelSwitch
+{
+  if (_transitioning && !_videoErrorCode.length) { _videoErrorCode = @"video_switch_interrupted"; }
+  ++_switchRevision;
+  [self discard:_pendingMode]; _pendingMode = nil; _transitioning = NO; _fading = NO;
+  _active.player.volume = 1;
+}
+- (void)visualSwitchFailed:(NSString *)code httpStatus:(NSInteger)status
+{
+  BOOL requiredFallback = _activeIsVideo && !_pendingVideo && _wantsPlayback &&
+    CMTimeGetSeconds(_active.player.currentTime) >= CMTimeGetSeconds(_active.player.currentItem.duration) - 0.1;
+  _videoErrorCode = code; [self cancelSwitch];
+  if (requiredFallback) { [self fail:status == 403 ? @"http" : @"video_unavailable" httpStatus:status]; }
+}
+
+- (void)discardVisual
+{
+  [self discard:_visual]; _visual = nil; _visualKind = nil; _visualSeeking = NO;
+  [self updateVideoViews];
+}
+
+- (void)prepareCover
+{
+  if (!_active || _visual || _pendingMode || _coverAttempted || !_foreground || _cellular ||
+      !_wantsPlayback || _videoEnabled || _endedAttempt || ![_logicalSource[@"coverLoopUrl"] length]) { return; }
+  _coverAttempted = YES;
+  [self trimPreloads:0];
+  NSMutableDictionary *source = [_logicalSource mutableCopy]; source[@"_resourceUrl"] = source[@"coverLoopUrl"];
+  _visual = [self prepare:source URL:nil]; _visualKind = _visual ? @"cover" : nil;
+  _visual.player.muted = YES;
+  for (AVPlayerItemTrack *track in _visual.player.currentItem.tracks) {
+    if ([track.assetTrack.mediaType isEqual:AVMediaTypeAudio]) { track.enabled = NO; }
+  }
+  [self maintainVisual];
+}
+
+- (void)maintainVisual
+{
+  if (!_visual) { [self prepareCover]; return; }
+  if (!_foreground || !_wantsPlayback || _interrupted || _seeking ||
+      _active.player.timeControlStatus != AVPlayerTimeControlStatusPlaying) { [_visual.player pause]; return; }
+  if (_visual.player.currentItem.status != AVPlayerItemStatusReadyToPlay || _visual.player.status != AVPlayerStatusReadyToPlay) { return; }
+  _visual.player.muted = YES;
+  for (AVPlayerItemTrack *track in _visual.player.currentItem.tracks) {
+    if ([track.assetTrack.mediaType isEqual:AVMediaTypeAudio]) { track.enabled = NO; }
+  }
+  double position = CMTimeGetSeconds(_visual.player.currentTime);
+  double duration = CMTimeGetSeconds(_visual.player.currentItem.duration);
+  double target = [_visualKind isEqual:@"seamless"] ? [self canonicalPosition] + [_logicalSource[@"videoOffsetMs"] doubleValue] / 1000.0 : 0;
+  BOOL needsSeek = [_visualKind isEqual:@"cover"] ? isfinite(duration) && position >= duration - 0.08 : fabs(position - target) > 0.15;
+  if ([_visualKind isEqual:@"seamless"] && isfinite(duration) && target >= duration) {
+    _videoErrorCode = @"video_unavailable"; _videoEnabled = NO; [self discardVisual]; return;
+  }
+  if (needsSeek && !_visualSeeking) {
+    _visualSeeking = YES; NitomPreparedPlayback *slot = _visual;
+    [slot.player seekToTime:CMTimeMakeWithSeconds(fmax(target, 0), 1000) toleranceBefore:kCMTimeZero toleranceAfter:kCMTimeZero completionHandler:^(BOOL finished) {
+      dispatch_async(dispatch_get_main_queue(), ^{
+        if (self->_visual != slot) { return; } self->_visualSeeking = NO;
+        if (finished && self->_foreground && self->_wantsPlayback && !self->_interrupted) { [slot.player play]; }
+      });
+    }];
+  } else if (!_visualSeeking) { [_visual.player play]; }
+}
+
+- (void)pendingReady
+{
+  NitomPreparedPlayback *slot = _pendingMode;
+  if (!slot || slot.priming || slot.player.currentItem.status != AVPlayerItemStatusReadyToPlay || slot.player.status != AVPlayerStatusReadyToPlay) { return; }
+  slot.priming = YES;
+  NSUInteger revision = _switchRevision;
+  double canonical = isfinite(_modeSeekPosition) ? _modeSeekPosition / 1000.0 : [self canonicalPosition];
+  double target = canonical + (_pendingVideo ? [_logicalSource[@"videoOffsetMs"] doubleValue] / 1000.0 : 0);
+  double duration = CMTimeGetSeconds(slot.player.currentItem.duration);
+  if (target < 0 || (isfinite(duration) && target >= duration)) {
+    [self visualSwitchFailed:@"video_unavailable_at_position" httpStatus:0]; return;
+  }
+  [slot.player seekToTime:CMTimeMakeWithSeconds(fmax(target, 0), 1000) toleranceBefore:kCMTimeZero toleranceAfter:kCMTimeZero completionHandler:^(BOOL finished) {
+    dispatch_async(dispatch_get_main_queue(), ^{
+      if (self->_switchRevision != revision || self->_pendingMode != slot) { return; }
+      if (!finished) { [self visualSwitchFailed:@"video_unavailable" httpStatus:0]; return; }
+      if (self->_pendingVideo && [self->_logicalSource[@"videoSwitchMode"] isEqual:@"seamless"]) {
+        self->_visual = slot; self->_visualKind = @"seamless"; self->_pendingMode = nil;
+        self->_transitioning = NO; self->_videoEnabled = YES; slot.player.muted = YES;
+        [self maintainVisual]; [self updateVideoViews]; return;
+      }
+      slot.player.volume = 0; slot.player.muted = self->_muted;
+      if (!self->_wantsPlayback) { [self commitSwitch:revision]; return; }
+      if ([self mayPlay] && !self->_interrupted) { [slot.player play]; }
+      [self waitForSwitchPlayback:revision alignments:0];
+    });
+  }];
+}
+
+- (void)waitForSwitchPlayback:(NSUInteger)revision alignments:(NSUInteger)alignments
+{
+  if (_switchRevision != revision || !_pendingMode || !_transitioning) { return; }
+  if (_pendingMode.player.timeControlStatus != AVPlayerTimeControlStatusPlaying) {
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 16 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+      [self waitForSwitchPlayback:revision alignments:alignments];
+    }); return;
+  }
+  double target = (isfinite(_modeSeekPosition) ? _modeSeekPosition / 1000.0 : [self canonicalPosition]) +
+    (_pendingVideo ? [_logicalSource[@"videoOffsetMs"] doubleValue] / 1000.0 : 0);
+  if (fabs(CMTimeGetSeconds(_pendingMode.player.currentTime) - target) > 0.15) {
+    if (alignments >= 2) { [self visualSwitchFailed:@"video_alignment" httpStatus:0]; return; }
+    NitomPreparedPlayback *slot = _pendingMode; [slot.player pause];
+    [slot.player seekToTime:CMTimeMakeWithSeconds(fmax(target, 0), 1000) toleranceBefore:kCMTimeZero toleranceAfter:kCMTimeZero completionHandler:^(BOOL finished) {
+      dispatch_async(dispatch_get_main_queue(), ^{
+        if (self->_switchRevision != revision || self->_pendingMode != slot) { return; }
+        if (!finished) { [self visualSwitchFailed:@"video_unavailable" httpStatus:0]; return; }
+        [slot.player play]; [self waitForSwitchPlayback:revision alignments:alignments + 1];
+      });
+    }]; return;
+  }
+  _fading = YES; _fadeWall = CACurrentMediaTime(); [self fadeSwitch:revision];
+}
+
+- (void)fadeSwitch:(NSUInteger)revision
+{
+  if (_switchRevision != revision || !_pendingMode || !_fading) { return; }
+  if (_wantsPlayback && _pendingMode.player.timeControlStatus != AVPlayerTimeControlStatusPlaying) {
+    [self visualSwitchFailed:@"video_buffering" httpStatus:0]; return;
+  }
+  double amount = fmin((CACurrentMediaTime() - _fadeWall) / 0.24, 1);
+  _active.player.volume = 1 - amount; _pendingMode.player.volume = amount;
+  if (amount >= 1) { [self commitSwitch:revision]; return; }
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 16 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ [self fadeSwitch:revision]; });
+}
+
+- (void)commitSwitch:(NSUInteger)revision
+{
+  if (_switchRevision != revision || !_pendingMode) { return; }
+  NitomPreparedPlayback *next = _pendingMode; BOOL video = _pendingVideo;
+  _pendingMode = nil; _transitioning = NO; _fading = NO;
+  [self detachActive];
+  _active = next; _activeIsVideo = video; _videoEnabled = video; _initialPositionApplied = YES;
+  ++_seekRevision; next.player.volume = 1; next.player.muted = _muted;
+  _status = @"ready";
+  [self resetClock]; [self installActiveObservers]; [self playIfAllowed];
+  if (!video) { _coverAttempted = NO; [self prepareCover]; }
+  [self updateVideoViews]; [self updateNowPlaying];
 }
 
 - (void)setForeground:(BOOL)foreground
@@ -491,10 +776,12 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
 {
   // A delayed JS foreground=true must never override the actual native background state.
   _foreground = _requestedForeground && UIApplication.sharedApplication.applicationState == UIApplicationStateActive;
+  if (!_foreground) { [self cancelSwitch]; if ([_visualKind isEqual:@"cover"]) { [self discardVisual]; } }
   [self checkpoint];
   [self applyVideoPolicy];
   if (![self mayPlay]) { [self sampleClock]; [_active.player pause]; [self resetClock]; [self deactivateAudio]; }
   else { [self playIfAllowed]; }
+  [self maintainVisual];
 }
 
 - (void)deactivateAudio
@@ -549,6 +836,7 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
 - (void)fail:(NSString *)errorCode httpStatus:(NSInteger)status
 {
   [self sampleClock];
+  [self cancelSwitch]; [_visual.player pause];
   _wantsPlayback = NO;
   [_active.player pause];
   _status = @"error";
@@ -563,37 +851,47 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
 - (NSDictionary *)snapshot
 {
   [self sampleClock];
-  double position = _active ? CMTimeGetSeconds(_active.player.currentTime) : 0;
-  double duration = _active ? CMTimeGetSeconds(_active.player.currentItem.duration) : 0;
+  double position = [self canonicalPosition];
+  double duration = [_logicalSource[@"durationMs"] doubleValue] / 1000.0;
   double buffered = 0;
   for (NSValue *value in _active.player.currentItem.loadedTimeRanges) {
     CMTimeRange range = value.CMTimeRangeValue;
-    double start = CMTimeGetSeconds(range.start);
+    double start = CMTimeGetSeconds(range.start) - (_activeIsVideo ? [_logicalSource[@"videoOffsetMs"] doubleValue] / 1000.0 : 0);
     double end = start + CMTimeGetSeconds(range.duration);
     if (isfinite(position) && start <= position + 0.1 && end >= position) { buffered = fmax(buffered, end); }
+  }
+  BOOL coverVisible = NO;
+  for (NitomVideoView *view in _views) {
+    AVPlayerLayer *layer = (AVPlayerLayer *)view.layer;
+    if ([_visualKind isEqual:@"cover"] && layer.player == _visual.player && layer.readyForDisplay) { coverVisible = YES; }
   }
   return @{@"id": _active.source[@"id"] ?: @"", @"status": _status,
            @"positionMs": @(isfinite(position) ? fmax(position * 1000, 0) : 0),
            @"durationMs": @(isfinite(duration) ? fmax(duration * 1000, 0) : 0),
            @"bufferedMs": @(buffered * 1000), @"playedMs": @(_playedMs), @"muted": @(_muted),
            @"errorCode": _errorCode, @"httpStatus": @(_httpStatus), @"startupMs": @(_startupMs),
-           @"generation": @(_generation)};
+           @"generation": @(_generation), @"videoEnabled": @(_videoEnabled), @"transitioning": @(_transitioning),
+           @"coverVisible": @(coverVisible && _foreground && _wantsPlayback), @"videoErrorCode": _videoErrorCode ?: @""};
 }
 
 - (void)registerView:(NitomVideoView *)view { [_views addObject:view]; [self updateVideoViews]; }
 - (void)unregisterView:(NitomVideoView *)view { [_views removeObject:view]; [self updateVideoViews]; }
 - (void)updateVideoViews
 {
-  NitomVideoView *chosen = nil;
+  NitomVideoView *chosen = nil; NitomVideoView *cover = nil;
+  AVPlayer *mainPlayer = [_visualKind isEqual:@"seamless"] ? _visual.player : _active.player;
   for (NitomVideoView *view in _views) {
-    if (_videoEnabled && _foreground && view.window && !view.hidden && view.alpha > 0 &&
+    if (_foreground && view.window && !view.hidden &&
         [view.itemId isEqual:_active.source[@"id"]] &&
-        CGRectIntersectsRect([view convertRect:view.bounds toView:view.window], view.window.bounds)) { chosen = view; }
+        CGRectIntersectsRect([view convertRect:view.bounds toView:view.window], view.window.bounds)) {
+      if ([view.surfaceRole isEqual:@"cover"] && [_visualKind isEqual:@"cover"]) { cover = view; }
+      else if (_videoEnabled && [view.surfaceRole isEqual:@"main"] && view.alpha > 0) { chosen = view; }
+    }
   }
   for (NitomVideoView *view in _views) {
-    if (view != chosen && ((AVPlayerLayer *)view.layer).player) { ((AVPlayerLayer *)view.layer).player = nil; }
+    AVPlayer *expected = view == chosen ? mainPlayer : view == cover ? _visual.player : nil;
+    if (((AVPlayerLayer *)view.layer).player != expected) { ((AVPlayerLayer *)view.layer).player = expected; }
   }
-  if (((AVPlayerLayer *)chosen.layer).player != _active.player) { ((AVPlayerLayer *)chosen.layer).player = _active.player; }
 }
 
 - (void)installRemoteControls
@@ -621,7 +919,7 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
           [engine seekTo:((MPChangePlaybackPositionCommandEvent *)event).positionTime * 1000];
         } else if ([event isKindOfClass:MPSkipIntervalCommandEvent.class]) {
           double direction = command == center.skipForwardCommand ? 1 : -1;
-          [engine seekTo:(CMTimeGetSeconds(engine->_active.player.currentTime) + direction * ((MPSkipIntervalCommandEvent *)event).interval) * 1000];
+          [engine seekTo:([engine canonicalPosition] + direction * ((MPSkipIntervalCommandEvent *)event).interval) * 1000];
         }
       });
       return MPRemoteCommandHandlerStatusSuccess;
@@ -634,8 +932,8 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
 {
   _lastNowPlayingWall = CACurrentMediaTime();
   if (!_active || [_status isEqual:@"error"]) { MPNowPlayingInfoCenter.defaultCenter.nowPlayingInfo = nil; return; }
-  double duration = CMTimeGetSeconds(_active.player.currentItem.duration);
-  double position = CMTimeGetSeconds(_active.player.currentTime);
+  double duration = [_logicalSource[@"durationMs"] doubleValue] / 1000.0;
+  double position = [self canonicalPosition];
   MPNowPlayingInfoCenter.defaultCenter.nowPlayingInfo = @{
     MPMediaItemPropertyTitle: _active.source[@"title"] ?: @"",
     MPMediaItemPropertyArtist: _active.source[@"artist"] ?: @"",
@@ -650,7 +948,8 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
   NSDictionary *info = note.userInfo;
   dispatch_async(dispatch_get_main_queue(), ^{
     if ([info[AVAudioSessionInterruptionTypeKey] unsignedIntegerValue] == AVAudioSessionInterruptionTypeBegan) {
-      [self sampleClock]; [self checkpoint]; self->_interrupted = YES; self->_audioActive = NO; [self->_active.player pause]; [self resetClock];
+      [self sampleClock]; [self checkpoint]; self->_interrupted = YES; self->_audioActive = NO;
+      [self cancelSwitch]; [self->_visual.player pause]; [self->_active.player pause]; [self resetClock];
     } else {
       self->_interrupted = NO;
       if (([info[AVAudioSessionInterruptionOptionKey] unsignedIntegerValue] & AVAudioSessionInterruptionOptionShouldResume) == 0) {
@@ -677,6 +976,8 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
 
 - (void)releasePlayback
 {
+  _wantsPlayback = NO;
+  [self cancelSwitch]; [self discardVisual];
   [self detachActive];
   [self trimPreloads:0];
   if (_pathMonitor) { nw_path_monitor_cancel(_pathMonitor); _pathMonitor = nil; }
@@ -698,6 +999,7 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
   _status = @"idle";
   _errorCode = @"";
   _httpStatus = 0;
+  _logicalSource = nil; _cacheOwner = nil; _videoEnabled = NO; _videoErrorCode = @"";
   [self resetClock];
 }
 @end
@@ -714,10 +1016,14 @@ RCT_EXPORT_MODULE(NitomPlayback)
     @"title": source.title(), @"artist": source.artist(), @"artworkUrl": source.artworkUrl(),
     @"tokenValue": source.tokenValue(), @"tokenExpiresAt": source.tokenExpiresAt(),
     @"scopePrefix": source.scopePrefix(), @"mediaOrigin": source.mediaOrigin(),
-    @"maxVideoHeight": @(source.maxVideoHeight()), @"loop": @(source.loop()), @"reportingContext": source.reportingContext()} mutableCopy];
+    @"maxVideoHeight": @(source.maxVideoHeight()), @"loop": @(source.loop()), @"reportingContext": source.reportingContext(),
+    @"audioOnlyUrl": source.audioOnlyUrl(), @"videoUrl": source.videoUrl(), @"videoSwitchMode": source.videoSwitchMode(),
+    @"videoOffsetMs": @(source.videoOffsetMs()), @"videoEnabled": @(source.videoEnabled()),
+    @"coverLoopUrl": source.coverLoopUrl(), @"durationMs": @(source.durationMs())} mutableCopy];
   if (NitomPlaybackURL(value, NULL)) {
     NSDictionary *context = NitomPlaybackReportingContext(value[@"reportingContext"], value[@"id"], value[@"kind"]);
     value[@"_recoveryRevision"] = @([NitomPlaybackRecovery.shared registerContext:context]);
+    value[@"_cacheEpoch"] = @([NitomMediaCache.shared registerOwner:context[@"owner"]]);
   }
   dispatch_async(dispatch_get_main_queue(), ^{
     NitomPlaybackEngine *engine = NitomPlaybackEngine.shared;
@@ -753,7 +1059,11 @@ RCT_EXPORT_MODULE(NitomPlayback)
 - (void)release:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
 { dispatch_async(dispatch_get_main_queue(), ^{ [NitomPlaybackEngine.shared releasePlayback]; resolve(nil); }); }
 - (NSString *)getRecoveryCheckpoint { return [NitomPlaybackRecovery.shared checkpoint]; }
-- (void)clearRecoveryCheckpoint:(NSString *)attemptId { [NitomPlaybackRecovery.shared clear:attemptId]; }
+- (void)clearRecoveryCheckpoint:(NSString *)attemptId
+{
+  [NitomPlaybackRecovery.shared clear:attemptId];
+  if (!attemptId.length) { [NitomMediaCache.shared clearForSignOut]; }
+}
 - (void)invalidate
 { dispatch_async(dispatch_get_main_queue(), ^{ [NitomPlaybackEngine.shared releasePlayback]; }); }
 - (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:(const facebook::react::ObjCTurboModule::InitParams &)params

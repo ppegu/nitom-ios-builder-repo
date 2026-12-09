@@ -37,7 +37,7 @@ enum NitomInstallState {
 
     if isNewInstall {
       // Keychain can survive uninstall. Delete only Nitom's session services, never unrelated credentials.
-      for service in ["in.nitom.app.session", "in.nitom.app.pendingSignOut"] {
+      for service in ["in.nitom.app.session", "in.nitom.app.pendingSignOut", "in.nitom.app.feedWarm"] {
         let query: [String: Any] = [
           kSecClass as String: kSecClassGenericPassword,
           kSecAttrService as String: service,
@@ -54,6 +54,8 @@ enum NitomInstallState {
                                  appropriateFor: nil, create: true)
       let playbackRecovery = caches.appendingPathComponent("NitomPlayback", isDirectory: true)
       if files.fileExists(atPath: playbackRecovery.path) { try files.removeItem(at: playbackRecovery) }
+      let transientMedia = caches.appendingPathComponent("NitomMediaCache", isDirectory: true)
+      if files.fileExists(atPath: transientMedia.path) { try files.removeItem(at: transientMedia) }
     }
     // MMKV's iOS implementation opens Documents/mmkv. Exclude the directory before JS can create files.
     try files.createDirectory(at: mmkv, withIntermediateDirectories: true)

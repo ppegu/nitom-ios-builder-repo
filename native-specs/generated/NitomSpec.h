@@ -97,6 +97,13 @@ namespace JS {
       NSString *id_() const;
       NSString *kind() const;
       NSString *url() const;
+      NSString *audioOnlyUrl() const;
+      NSString *videoUrl() const;
+      NSString *videoSwitchMode() const;
+      double videoOffsetMs() const;
+      bool videoEnabled() const;
+      NSString *coverLoopUrl() const;
+      double durationMs() const;
       NSString *title() const;
       NSString *artist() const;
       NSString *artworkUrl() const;
@@ -188,6 +195,41 @@ inline NSString *JS::NativePlayback::NativePlaybackSource::url() const
 {
   id const p = _v[@"url"];
   return RCTBridgingToString(p);
+}
+inline NSString *JS::NativePlayback::NativePlaybackSource::audioOnlyUrl() const
+{
+  id const p = _v[@"audioOnlyUrl"];
+  return RCTBridgingToString(p);
+}
+inline NSString *JS::NativePlayback::NativePlaybackSource::videoUrl() const
+{
+  id const p = _v[@"videoUrl"];
+  return RCTBridgingToString(p);
+}
+inline NSString *JS::NativePlayback::NativePlaybackSource::videoSwitchMode() const
+{
+  id const p = _v[@"videoSwitchMode"];
+  return RCTBridgingToString(p);
+}
+inline double JS::NativePlayback::NativePlaybackSource::videoOffsetMs() const
+{
+  id const p = _v[@"videoOffsetMs"];
+  return RCTBridgingToDouble(p);
+}
+inline bool JS::NativePlayback::NativePlaybackSource::videoEnabled() const
+{
+  id const p = _v[@"videoEnabled"];
+  return RCTBridgingToBool(p);
+}
+inline NSString *JS::NativePlayback::NativePlaybackSource::coverLoopUrl() const
+{
+  id const p = _v[@"coverLoopUrl"];
+  return RCTBridgingToString(p);
+}
+inline double JS::NativePlayback::NativePlaybackSource::durationMs() const
+{
+  id const p = _v[@"durationMs"];
+  return RCTBridgingToDouble(p);
 }
 inline NSString *JS::NativePlayback::NativePlaybackSource::title() const
 {

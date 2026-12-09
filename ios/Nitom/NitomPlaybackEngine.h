@@ -4,6 +4,7 @@
 @interface NitomVideoView : UIView
 @property(nonatomic, copy) NSString *itemId;
 @property(nonatomic, copy) NSString *resizeMode;
+@property(nonatomic, copy) NSString *surfaceRole;
 @end
 
 // All engine/view state is confined to the main queue, including AVPlayer callbacks.

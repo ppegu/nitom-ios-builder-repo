@@ -22,6 +22,7 @@ for (const debug of [0, 1]) {
   const binary = path.join(output, debug ? 'debug' : 'release');
   run('xcrun', ['--sdk', 'macosx', 'clang++', '-std=c++20', '-fobjc-arc', '-fmodules', `-DDEBUG=${debug}`,
     '-framework', 'Foundation', '-framework', 'CoreFoundation', 'Nitom/NitomPlaybackPolicy.mm',
-    'Nitom/NitomPlaybackRecovery.mm', 'tests/PlaybackPolicyTests.mm', '-o', binary]);
+    'Nitom/NitomPlaybackRecovery.mm', 'Nitom/NitomMediaCachePolicy.mm', 'Nitom/NitomMediaCacheStore.mm',
+    'Nitom/NitomMediaCache.mm', 'tests/PlaybackPolicyTests.mm', 'tests/MediaCacheTests.mm', '-o', binary]);
   run(binary, [path.join(output, debug ? 'debug-data' : 'release-data')]);
 }

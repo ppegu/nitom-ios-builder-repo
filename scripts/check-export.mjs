@@ -47,7 +47,14 @@ export function allowedExportPath(file) {
   if (STATIC.has(file)) return true;
   if (/^ios\/(?:Podfile(?:\.lock)?|\.xcode\.env)$/.test(file)) return true;
   if (file === 'ios/bundle-nitom.sh') return true;
-  if (file === 'ios/tests/PlaybackPolicyTests.mm' || file === 'ios/tests/run-playback-policy-tests.mjs') return true;
+  if (
+    [
+      'ios/tests/PlaybackPolicyTests.mm',
+      'ios/tests/MediaCacheTests.mm',
+      'ios/tests/run-playback-policy-tests.mjs',
+    ].includes(file)
+  )
+    return true;
   if (/^ios\/Config\/(?:Debug|Release|Public)\.xcconfig$/.test(file)) return true;
   if (/^ios\/Nitom\/Fonts\/(?:Inter|Unbounded)-OFL\.txt$/.test(file)) return true;
   if (file === 'ios/prebuilt/main.jsbundle') return true;
@@ -112,6 +119,15 @@ export function auditExport(root, { checkManifest = true } = {}) {
     'ios/Nitom.xcodeproj/project.pbxproj',
     'native-specs/NitomSpec.podspec',
     'native-specs/generated/NitomSpec.h',
+    'ios/Nitom/NitomMediaCache.h',
+    'ios/Nitom/NitomMediaCache.mm',
+    'ios/Nitom/NitomMediaCachePolicy.h',
+    'ios/Nitom/NitomMediaCachePolicy.mm',
+    'ios/Nitom/NitomMediaCacheStore.h',
+    'ios/Nitom/NitomMediaCacheStore.mm',
+    'ios/tests/PlaybackPolicyTests.mm',
+    'ios/tests/MediaCacheTests.mm',
+    'ios/tests/run-playback-policy-tests.mjs',
   ]) {
     if (!files.includes(required)) throw new Error(`Required export file missing: ${required}`);
   }

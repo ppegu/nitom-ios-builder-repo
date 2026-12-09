@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A30000000000000000000001 /* NitomMediaCache.mm in Sources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000002 /* NitomMediaCache.mm */; };
+		A30000000000000000000004 /* NitomMediaCachePolicy.mm in Sources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000005 /* NitomMediaCachePolicy.mm */; };
+		A30000000000000000000007 /* NitomMediaCacheStore.mm in Sources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000008 /* NitomMediaCacheStore.mm */; };
 		0C80B921A6F3F58F76C31292 /* libPods-Nitom.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DCACB8F33CDC322A6C60F78 /* libPods-Nitom.a */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
@@ -28,6 +31,12 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		A30000000000000000000002 /* NitomMediaCache.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = NitomMediaCache.mm; path = Nitom/NitomMediaCache.mm; sourceTree = "<group>"; };
+		A30000000000000000000003 /* NitomMediaCache.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = NitomMediaCache.h; path = Nitom/NitomMediaCache.h; sourceTree = "<group>"; };
+		A30000000000000000000005 /* NitomMediaCachePolicy.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = NitomMediaCachePolicy.mm; path = Nitom/NitomMediaCachePolicy.mm; sourceTree = "<group>"; };
+		A30000000000000000000006 /* NitomMediaCachePolicy.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = NitomMediaCachePolicy.h; path = Nitom/NitomMediaCachePolicy.h; sourceTree = "<group>"; };
+		A30000000000000000000008 /* NitomMediaCacheStore.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = NitomMediaCacheStore.mm; path = Nitom/NitomMediaCacheStore.mm; sourceTree = "<group>"; };
+		A30000000000000000000009 /* NitomMediaCacheStore.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = NitomMediaCacheStore.h; path = Nitom/NitomMediaCacheStore.h; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* Nitom.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Nitom.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = Nitom/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = Nitom/Info.plist; sourceTree = "<group>"; };
@@ -96,6 +105,12 @@
 				A20000000000000000000006 /* NitomVideoView.mm */,
 				A20000000000000000000015 /* NitomPlaybackRecovery.mm */,
 				A20000000000000000000016 /* NitomPlaybackRecovery.h */,
+				A30000000000000000000002 /* NitomMediaCache.mm */,
+				A30000000000000000000003 /* NitomMediaCache.h */,
+				A30000000000000000000005 /* NitomMediaCachePolicy.mm */,
+				A30000000000000000000006 /* NitomMediaCachePolicy.h */,
+				A30000000000000000000008 /* NitomMediaCacheStore.mm */,
+				A30000000000000000000009 /* NitomMediaCacheStore.h */,
 				A10000000000000000000009 /* Fonts */,
 				A1000000000000000000000C /* Debug.xcconfig */,
 				A1000000000000000000000D /* Release.xcconfig */,
@@ -307,6 +322,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A30000000000000000000001 /* NitomMediaCache.mm in Sources */,
+				A30000000000000000000004 /* NitomMediaCachePolicy.mm in Sources */,
+				A30000000000000000000007 /* NitomMediaCacheStore.mm in Sources */,
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,
 				A10000000000000000000002 /* NitomInstallState.swift in Sources */,
 				A10000000000000000000004 /* NitomAppInfo.mm in Sources */,

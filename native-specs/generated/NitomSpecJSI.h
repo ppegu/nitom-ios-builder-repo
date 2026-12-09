@@ -227,7 +227,7 @@ private:
 
 #pragma mark - NativePlaybackNativePlaybackSnapshot
 
-template <typename P0, typename P1, typename P2, typename P3, typename P4, typename P5, typename P6, typename P7, typename P8, typename P9, typename P10>
+template <typename P0, typename P1, typename P2, typename P3, typename P4, typename P5, typename P6, typename P7, typename P8, typename P9, typename P10, typename P11, typename P12, typename P13, typename P14>
 struct NativePlaybackNativePlaybackSnapshot {
   P0 id{};
   P1 status{};
@@ -239,9 +239,13 @@ struct NativePlaybackNativePlaybackSnapshot {
   P7 errorCode{};
   P8 httpStatus{};
   P9 startupMs{};
-  P10 generation;
+  P10 generation{};
+  P11 videoEnabled{};
+  P12 transitioning{};
+  P13 coverVisible{};
+  P14 videoErrorCode;
   bool operator==(const NativePlaybackNativePlaybackSnapshot &other) const {
-    return id == other.id && status == other.status && positionMs == other.positionMs && durationMs == other.durationMs && bufferedMs == other.bufferedMs && playedMs == other.playedMs && muted == other.muted && errorCode == other.errorCode && httpStatus == other.httpStatus && startupMs == other.startupMs && generation == other.generation;
+    return id == other.id && status == other.status && positionMs == other.positionMs && durationMs == other.durationMs && bufferedMs == other.bufferedMs && playedMs == other.playedMs && muted == other.muted && errorCode == other.errorCode && httpStatus == other.httpStatus && startupMs == other.startupMs && generation == other.generation && videoEnabled == other.videoEnabled && transitioning == other.transitioning && coverVisible == other.coverVisible && videoErrorCode == other.videoErrorCode;
   }
 };
 
@@ -264,7 +268,11 @@ struct NativePlaybackNativePlaybackSnapshotBridging {
       bridging::fromJs<decltype(types.errorCode)>(rt, value.getProperty(rt, "errorCode"), jsInvoker),
       bridging::fromJs<decltype(types.httpStatus)>(rt, value.getProperty(rt, "httpStatus"), jsInvoker),
       bridging::fromJs<decltype(types.startupMs)>(rt, value.getProperty(rt, "startupMs"), jsInvoker),
-      bridging::fromJs<decltype(types.generation)>(rt, value.getProperty(rt, "generation"), jsInvoker)};
+      bridging::fromJs<decltype(types.generation)>(rt, value.getProperty(rt, "generation"), jsInvoker),
+      bridging::fromJs<decltype(types.videoEnabled)>(rt, value.getProperty(rt, "videoEnabled"), jsInvoker),
+      bridging::fromJs<decltype(types.transitioning)>(rt, value.getProperty(rt, "transitioning"), jsInvoker),
+      bridging::fromJs<decltype(types.coverVisible)>(rt, value.getProperty(rt, "coverVisible"), jsInvoker),
+      bridging::fromJs<decltype(types.videoErrorCode)>(rt, value.getProperty(rt, "videoErrorCode"), jsInvoker)};
     return result;
   }
 
@@ -302,6 +310,18 @@ struct NativePlaybackNativePlaybackSnapshotBridging {
   static double generationToJs(jsi::Runtime &rt, decltype(types.generation) value) {
     return bridging::toJs(rt, value);
   }
+  static bool videoEnabledToJs(jsi::Runtime &rt, decltype(types.videoEnabled) value) {
+    return bridging::toJs(rt, value);
+  }
+  static bool transitioningToJs(jsi::Runtime &rt, decltype(types.transitioning) value) {
+    return bridging::toJs(rt, value);
+  }
+  static bool coverVisibleToJs(jsi::Runtime &rt, decltype(types.coverVisible) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String videoErrorCodeToJs(jsi::Runtime &rt, decltype(types.videoErrorCode) value) {
+    return bridging::toJs(rt, value);
+  }
 #endif
 
   static jsi::Object toJs(
@@ -320,6 +340,10 @@ struct NativePlaybackNativePlaybackSnapshotBridging {
     result.setProperty(rt, "httpStatus", bridging::toJs(rt, value.httpStatus, jsInvoker));
     result.setProperty(rt, "startupMs", bridging::toJs(rt, value.startupMs, jsInvoker));
     result.setProperty(rt, "generation", bridging::toJs(rt, value.generation, jsInvoker));
+    result.setProperty(rt, "videoEnabled", bridging::toJs(rt, value.videoEnabled, jsInvoker));
+    result.setProperty(rt, "transitioning", bridging::toJs(rt, value.transitioning, jsInvoker));
+    result.setProperty(rt, "coverVisible", bridging::toJs(rt, value.coverVisible, jsInvoker));
+    result.setProperty(rt, "videoErrorCode", bridging::toJs(rt, value.videoErrorCode, jsInvoker));
     return result;
   }
 };
@@ -328,23 +352,30 @@ struct NativePlaybackNativePlaybackSnapshotBridging {
 
 #pragma mark - NativePlaybackNativePlaybackSource
 
-template <typename P0, typename P1, typename P2, typename P3, typename P4, typename P5, typename P6, typename P7, typename P8, typename P9, typename P10, typename P11, typename P12>
+template <typename P0, typename P1, typename P2, typename P3, typename P4, typename P5, typename P6, typename P7, typename P8, typename P9, typename P10, typename P11, typename P12, typename P13, typename P14, typename P15, typename P16, typename P17, typename P18, typename P19>
 struct NativePlaybackNativePlaybackSource {
   P0 id{};
   P1 kind{};
   P2 url{};
-  P3 title{};
-  P4 artist{};
-  P5 artworkUrl{};
-  P6 tokenValue{};
-  P7 tokenExpiresAt{};
-  P8 scopePrefix{};
-  P9 mediaOrigin{};
-  P10 maxVideoHeight{};
-  P11 loop{};
-  P12 reportingContext;
+  P3 audioOnlyUrl{};
+  P4 videoUrl{};
+  P5 videoSwitchMode{};
+  P6 videoOffsetMs{};
+  P7 videoEnabled{};
+  P8 coverLoopUrl{};
+  P9 durationMs{};
+  P10 title{};
+  P11 artist{};
+  P12 artworkUrl{};
+  P13 tokenValue{};
+  P14 tokenExpiresAt{};
+  P15 scopePrefix{};
+  P16 mediaOrigin{};
+  P17 maxVideoHeight{};
+  P18 loop{};
+  P19 reportingContext;
   bool operator==(const NativePlaybackNativePlaybackSource &other) const {
-    return id == other.id && kind == other.kind && url == other.url && title == other.title && artist == other.artist && artworkUrl == other.artworkUrl && tokenValue == other.tokenValue && tokenExpiresAt == other.tokenExpiresAt && scopePrefix == other.scopePrefix && mediaOrigin == other.mediaOrigin && maxVideoHeight == other.maxVideoHeight && loop == other.loop && reportingContext == other.reportingContext;
+    return id == other.id && kind == other.kind && url == other.url && audioOnlyUrl == other.audioOnlyUrl && videoUrl == other.videoUrl && videoSwitchMode == other.videoSwitchMode && videoOffsetMs == other.videoOffsetMs && videoEnabled == other.videoEnabled && coverLoopUrl == other.coverLoopUrl && durationMs == other.durationMs && title == other.title && artist == other.artist && artworkUrl == other.artworkUrl && tokenValue == other.tokenValue && tokenExpiresAt == other.tokenExpiresAt && scopePrefix == other.scopePrefix && mediaOrigin == other.mediaOrigin && maxVideoHeight == other.maxVideoHeight && loop == other.loop && reportingContext == other.reportingContext;
   }
 };
 
@@ -360,6 +391,13 @@ struct NativePlaybackNativePlaybackSourceBridging {
       bridging::fromJs<decltype(types.id)>(rt, value.getProperty(rt, "id"), jsInvoker),
       bridging::fromJs<decltype(types.kind)>(rt, value.getProperty(rt, "kind"), jsInvoker),
       bridging::fromJs<decltype(types.url)>(rt, value.getProperty(rt, "url"), jsInvoker),
+      bridging::fromJs<decltype(types.audioOnlyUrl)>(rt, value.getProperty(rt, "audioOnlyUrl"), jsInvoker),
+      bridging::fromJs<decltype(types.videoUrl)>(rt, value.getProperty(rt, "videoUrl"), jsInvoker),
+      bridging::fromJs<decltype(types.videoSwitchMode)>(rt, value.getProperty(rt, "videoSwitchMode"), jsInvoker),
+      bridging::fromJs<decltype(types.videoOffsetMs)>(rt, value.getProperty(rt, "videoOffsetMs"), jsInvoker),
+      bridging::fromJs<decltype(types.videoEnabled)>(rt, value.getProperty(rt, "videoEnabled"), jsInvoker),
+      bridging::fromJs<decltype(types.coverLoopUrl)>(rt, value.getProperty(rt, "coverLoopUrl"), jsInvoker),
+      bridging::fromJs<decltype(types.durationMs)>(rt, value.getProperty(rt, "durationMs"), jsInvoker),
       bridging::fromJs<decltype(types.title)>(rt, value.getProperty(rt, "title"), jsInvoker),
       bridging::fromJs<decltype(types.artist)>(rt, value.getProperty(rt, "artist"), jsInvoker),
       bridging::fromJs<decltype(types.artworkUrl)>(rt, value.getProperty(rt, "artworkUrl"), jsInvoker),
@@ -381,6 +419,27 @@ struct NativePlaybackNativePlaybackSourceBridging {
     return bridging::toJs(rt, value);
   }
   static jsi::String urlToJs(jsi::Runtime &rt, decltype(types.url) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String audioOnlyUrlToJs(jsi::Runtime &rt, decltype(types.audioOnlyUrl) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String videoUrlToJs(jsi::Runtime &rt, decltype(types.videoUrl) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String videoSwitchModeToJs(jsi::Runtime &rt, decltype(types.videoSwitchMode) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double videoOffsetMsToJs(jsi::Runtime &rt, decltype(types.videoOffsetMs) value) {
+    return bridging::toJs(rt, value);
+  }
+  static bool videoEnabledToJs(jsi::Runtime &rt, decltype(types.videoEnabled) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String coverLoopUrlToJs(jsi::Runtime &rt, decltype(types.coverLoopUrl) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double durationMsToJs(jsi::Runtime &rt, decltype(types.durationMs) value) {
     return bridging::toJs(rt, value);
   }
   static jsi::String titleToJs(jsi::Runtime &rt, decltype(types.title) value) {
@@ -423,6 +482,13 @@ struct NativePlaybackNativePlaybackSourceBridging {
     result.setProperty(rt, "id", bridging::toJs(rt, value.id, jsInvoker));
     result.setProperty(rt, "kind", bridging::toJs(rt, value.kind, jsInvoker));
     result.setProperty(rt, "url", bridging::toJs(rt, value.url, jsInvoker));
+    result.setProperty(rt, "audioOnlyUrl", bridging::toJs(rt, value.audioOnlyUrl, jsInvoker));
+    result.setProperty(rt, "videoUrl", bridging::toJs(rt, value.videoUrl, jsInvoker));
+    result.setProperty(rt, "videoSwitchMode", bridging::toJs(rt, value.videoSwitchMode, jsInvoker));
+    result.setProperty(rt, "videoOffsetMs", bridging::toJs(rt, value.videoOffsetMs, jsInvoker));
+    result.setProperty(rt, "videoEnabled", bridging::toJs(rt, value.videoEnabled, jsInvoker));
+    result.setProperty(rt, "coverLoopUrl", bridging::toJs(rt, value.coverLoopUrl, jsInvoker));
+    result.setProperty(rt, "durationMs", bridging::toJs(rt, value.durationMs, jsInvoker));
     result.setProperty(rt, "title", bridging::toJs(rt, value.title, jsInvoker));
     result.setProperty(rt, "artist", bridging::toJs(rt, value.artist, jsInvoker));
     result.setProperty(rt, "artworkUrl", bridging::toJs(rt, value.artworkUrl, jsInvoker));

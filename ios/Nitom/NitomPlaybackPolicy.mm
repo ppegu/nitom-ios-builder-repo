@@ -24,12 +24,19 @@ NSURL *NitomPlaybackURL(NSDictionary *source, NSString **errorCode)
 {
   if (errorCode) { *errorCode = @"invalid_source"; }
   if (![source isKindOfClass:NSDictionary.class]) { return nil; }
-  for (NSString *key in @[@"id", @"kind", @"url", @"title", @"artist", @"artworkUrl", @"tokenValue", @"tokenExpiresAt", @"scopePrefix", @"mediaOrigin", @"reportingContext"]) {
+  for (NSString *key in @[@"id", @"kind", @"url", @"title", @"artist", @"artworkUrl", @"tokenValue", @"tokenExpiresAt", @"scopePrefix", @"mediaOrigin", @"reportingContext", @"audioOnlyUrl", @"videoUrl", @"videoSwitchMode", @"coverLoopUrl"]) {
     if (![source[key] isKindOfClass:NSString.class]) { return nil; }
   }
   if (![source[@"maxVideoHeight"] isKindOfClass:NSNumber.class] || ![source[@"loop"] isKindOfClass:NSNumber.class] ||
       !isfinite([source[@"maxVideoHeight"] doubleValue]) || [source[@"maxVideoHeight"] doubleValue] < 0 ||
       [source[@"maxVideoHeight"] doubleValue] > 4096 || [source[@"url"] length] > 4096) { return nil; }
+  if (![source[@"durationMs"] isKindOfClass:NSNumber.class] || ![source[@"videoOffsetMs"] isKindOfClass:NSNumber.class] ||
+      ![source[@"videoEnabled"] isKindOfClass:NSNumber.class] || !isfinite([source[@"durationMs"] doubleValue]) ||
+      [source[@"durationMs"] doubleValue] <= 0 || [source[@"durationMs"] doubleValue] > 86400000 ||
+      !isfinite([source[@"videoOffsetMs"] doubleValue]) || fabs([source[@"videoOffsetMs"] doubleValue]) > 86400000 ||
+      floor([source[@"videoOffsetMs"] doubleValue]) != [source[@"videoOffsetMs"] doubleValue] ||
+      ![@[@"none", @"seamless", @"crossfade"] containsObject:source[@"videoSwitchMode"]] ||
+      ([source[@"videoSwitchMode"] isEqual:@"seamless"] && [source[@"videoOffsetMs"] doubleValue] != 0)) { return nil; }
   NSString *itemId = source[@"id"];
   NSString *kind = source[@"kind"];
   if (!NitomMatches(itemId, @"^(trk|rel)_[A-Za-z0-9]{26}$") ||

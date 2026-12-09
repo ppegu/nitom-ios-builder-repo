@@ -4,6 +4,7 @@
 #import <math.h>
 #import <stdio.h>
 #import <stdlib.h>
+extern void NitomRunMediaCacheTests(NSURL *directory, NSDictionary *source);
 
 static unsigned assertions = 0;
 static void check(BOOL condition, NSString *message)
@@ -18,7 +19,9 @@ static NSMutableDictionary *source(void)
     @"url": [NSString stringWithFormat:@"https://api.nitom.test/_media/t/%@/v2/a160/index.m3u8?quality=high&verify=old&x=one%%2Btwo&verify=older", item],
     @"tokenValue": @"1733700000_9-signature", @"tokenExpiresAt": @"2026-12-10T12:00:00Z",
     @"scopePrefix": [NSString stringWithFormat:@"/t/%@/", item], @"mediaOrigin": @"https://media.nitom.test",
-    @"maxVideoHeight": @0, @"loop": @NO, @"reportingContext": @""} mutableCopy];
+    @"maxVideoHeight": @0, @"loop": @NO, @"reportingContext": @"", @"durationMs": @100000,
+    @"audioOnlyUrl": @"", @"videoUrl": @"", @"videoSwitchMode": @"none", @"videoOffsetMs": @0,
+    @"videoEnabled": @NO, @"coverLoopUrl": @""} mutableCopy];
 }
 static void rejects(NSDictionary *candidate, NSString *reason)
 {
@@ -72,7 +75,9 @@ int main(int argc, const char *argv[])
     for (NSDictionary *changes in @[@{@"scopePrefix": @"/t/trk_OTHER/"}, @{@"kind": @"reel"},
       @{@"tokenValue": @"value&other=token"}, @{@"tokenValue": @""}, @{@"mediaOrigin": @"https://media.nitom.test/path"},
       @{@"mediaOrigin": @"https://media.nitom.test?query=1"}, @{@"mediaOrigin": @"http://media.nitom.test"},
-      @{@"maxVideoHeight": @(NAN)}, @{@"maxVideoHeight": @(-1)}, @{@"title": NSNull.null}]) {
+      @{@"maxVideoHeight": @(NAN)}, @{@"maxVideoHeight": @(-1)}, @{@"title": NSNull.null},
+      @{@"durationMs": @0}, @{@"videoOffsetMs": @(NAN)}, @{@"videoOffsetMs": @0.5},
+      @{@"videoSwitchMode": @"seamless", @"videoOffsetMs": @1}]) {
       test = source(); [test addEntriesFromDictionary:changes]; rejects(test, @"reject malformed or mismatched source");
     }
     test = source();
@@ -144,6 +149,7 @@ int main(int argc, const char *argv[])
     [store clear:@""]; [store writeContext:other playedMs:9000 revision:revision];
     check([store checkpoint].length == 0, @"signout wipe suppresses a still-active old producer");
     printf("Native playback policy: %u assertions passed (%s).\n", assertions, DEBUG ? "Debug" : "Release");
+    NitomRunMediaCacheTests([url URLByAppendingPathComponent:@"media"], source());
   }
   return 0;
 }

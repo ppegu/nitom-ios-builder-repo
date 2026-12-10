@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "builtAt": "2026-12-09T04:03:52.108Z",
+  "builtAt": "2026-12-10T02:23:39.603Z",
   "platform": "ios",
   "dev": false,
   "minified": true,
@@ -65,7 +65,7 @@
     "ios/Podfile": "4472dd65a0c409b3b20b2f9b09f7bcde82c4d2974688a6bc383e0adae14fd602",
     "ios/Podfile.lock": "03e2024337bf967ab926e6516f61573793d14eb7ef86df925aef669fb2ef941b",
     "ios/bundle-nitom.sh": "d3513361a5823c9d6ad6920596afa8790f06e08562c06113f94857881460191f",
-    "ios/prebuilt/main.jsbundle": "d2746f89aabdbcc25aeff4984559a4eb7fbfe8d448280b7f5a21b010107055b9",
+    "ios/prebuilt/main.jsbundle": "18dd2bbfee205d655564bee69f7bdc69accb599cec2ac3c3e3f0799f8aaf0d2a",
     "ios/tests/MediaCacheTests.mm": "bb18e77c40d0fd84d7e0804ff86a21a127dabf2758e5c9272d127ff8107a2399",
     "ios/tests/PlaybackPolicyTests.mm": "edb9a1521964c91b74c66f0137f2cc322be86c4b233d2afaa422d26947327bf7",
     "ios/tests/run-playback-policy-tests.mjs": "f09ad01562802fa9e8b806ded861fdafb8d7a6476f5a6b78bf1bd5c7fe22b5f2",
@@ -79,6 +79,5 @@
     "scripts/build-ios.mjs": "eff5e1f44f74d49d870146cb65a38d517836c5d7d64794c3491b9f40f897c310",
     "scripts/check-export.mjs": "2a99a79c7d1b9ecc0f1acc5ec68b981b7e0c61de777daa41b5570f39d0f3fea2",
     "tools/run.mjs": "1e283511fb1dda421bc1c6d9c59cedcb433251415cf372f8c7797e2a077b79a0"
-  },
-  "buildToolsRefreshedAt": "2026-12-09T04:47:20.526Z"
+  }
 }

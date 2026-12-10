@@ -152,6 +152,17 @@ namespace JS {
 - (void)setForeground:(BOOL)foreground
               resolve:(RCTPromiseResolveBlock)resolve
                reject:(RCTPromiseRejectBlock)reject;
+- (void)setSleepTimer:(NSString *)mode
+           durationMs:(double)durationMs
+              fadeOut:(BOOL)fadeOut
+              resolve:(RCTPromiseResolveBlock)resolve
+               reject:(RCTPromiseRejectBlock)reject;
+- (void)setSleepTimerFade:(BOOL)enabled
+                  resolve:(RCTPromiseResolveBlock)resolve
+                   reject:(RCTPromiseRejectBlock)reject;
+- (void)acknowledgeSleepTimerExpiration:(double)expectedExpiredRevision
+                                resolve:(RCTPromiseResolveBlock)resolve
+                                 reject:(RCTPromiseRejectBlock)reject;
 - (void)getSnapshot:(RCTPromiseResolveBlock)resolve
              reject:(RCTPromiseRejectBlock)reject;
 - (void)release:(RCTPromiseResolveBlock)resolve

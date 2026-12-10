@@ -146,6 +146,18 @@ namespace facebook::react {
       return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "setForeground", @selector(setForeground:resolve:reject:), args, count);
     }
 
+    static facebook::jsi::Value __hostFunction_NativePlaybackSpecJSI_setSleepTimer(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "setSleepTimer", @selector(setSleepTimer:durationMs:fadeOut:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativePlaybackSpecJSI_setSleepTimerFade(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "setSleepTimerFade", @selector(setSleepTimerFade:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativePlaybackSpecJSI_acknowledgeSleepTimerExpiration(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "acknowledgeSleepTimerExpiration", @selector(acknowledgeSleepTimerExpiration:resolve:reject:), args, count);
+    }
+
     static facebook::jsi::Value __hostFunction_NativePlaybackSpecJSI_getSnapshot(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
       return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "getSnapshot", @selector(getSnapshot:reject:), args, count);
     }
@@ -187,6 +199,15 @@ namespace facebook::react {
         
         
         methodMap_["setForeground"] = MethodMetadata {1, __hostFunction_NativePlaybackSpecJSI_setForeground};
+        
+        
+        methodMap_["setSleepTimer"] = MethodMetadata {3, __hostFunction_NativePlaybackSpecJSI_setSleepTimer};
+        
+        
+        methodMap_["setSleepTimerFade"] = MethodMetadata {1, __hostFunction_NativePlaybackSpecJSI_setSleepTimerFade};
+        
+        
+        methodMap_["acknowledgeSleepTimerExpiration"] = MethodMetadata {1, __hostFunction_NativePlaybackSpecJSI_acknowledgeSleepTimerExpiration};
         
         
         methodMap_["getSnapshot"] = MethodMetadata {0, __hostFunction_NativePlaybackSpecJSI_getSnapshot};

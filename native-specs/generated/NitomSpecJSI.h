@@ -227,7 +227,7 @@ private:
 
 #pragma mark - NativePlaybackNativePlaybackSnapshot
 
-template <typename P0, typename P1, typename P2, typename P3, typename P4, typename P5, typename P6, typename P7, typename P8, typename P9, typename P10, typename P11, typename P12, typename P13, typename P14>
+template <typename P0, typename P1, typename P2, typename P3, typename P4, typename P5, typename P6, typename P7, typename P8, typename P9, typename P10, typename P11, typename P12, typename P13, typename P14, typename P15, typename P16, typename P17, typename P18, typename P19, typename P20, typename P21>
 struct NativePlaybackNativePlaybackSnapshot {
   P0 id{};
   P1 status{};
@@ -243,9 +243,16 @@ struct NativePlaybackNativePlaybackSnapshot {
   P11 videoEnabled{};
   P12 transitioning{};
   P13 coverVisible{};
-  P14 videoErrorCode;
+  P14 videoErrorCode{};
+  P15 sleepMode{};
+  P16 sleepRemainingMs{};
+  P17 sleepDeadlineEpochMs{};
+  P18 sleepDurationMs{};
+  P19 sleepFadeOut{};
+  P20 sleepExpired{};
+  P21 sleepExpiredRevision;
   bool operator==(const NativePlaybackNativePlaybackSnapshot &other) const {
-    return id == other.id && status == other.status && positionMs == other.positionMs && durationMs == other.durationMs && bufferedMs == other.bufferedMs && playedMs == other.playedMs && muted == other.muted && errorCode == other.errorCode && httpStatus == other.httpStatus && startupMs == other.startupMs && generation == other.generation && videoEnabled == other.videoEnabled && transitioning == other.transitioning && coverVisible == other.coverVisible && videoErrorCode == other.videoErrorCode;
+    return id == other.id && status == other.status && positionMs == other.positionMs && durationMs == other.durationMs && bufferedMs == other.bufferedMs && playedMs == other.playedMs && muted == other.muted && errorCode == other.errorCode && httpStatus == other.httpStatus && startupMs == other.startupMs && generation == other.generation && videoEnabled == other.videoEnabled && transitioning == other.transitioning && coverVisible == other.coverVisible && videoErrorCode == other.videoErrorCode && sleepMode == other.sleepMode && sleepRemainingMs == other.sleepRemainingMs && sleepDeadlineEpochMs == other.sleepDeadlineEpochMs && sleepDurationMs == other.sleepDurationMs && sleepFadeOut == other.sleepFadeOut && sleepExpired == other.sleepExpired && sleepExpiredRevision == other.sleepExpiredRevision;
   }
 };
 
@@ -272,7 +279,14 @@ struct NativePlaybackNativePlaybackSnapshotBridging {
       bridging::fromJs<decltype(types.videoEnabled)>(rt, value.getProperty(rt, "videoEnabled"), jsInvoker),
       bridging::fromJs<decltype(types.transitioning)>(rt, value.getProperty(rt, "transitioning"), jsInvoker),
       bridging::fromJs<decltype(types.coverVisible)>(rt, value.getProperty(rt, "coverVisible"), jsInvoker),
-      bridging::fromJs<decltype(types.videoErrorCode)>(rt, value.getProperty(rt, "videoErrorCode"), jsInvoker)};
+      bridging::fromJs<decltype(types.videoErrorCode)>(rt, value.getProperty(rt, "videoErrorCode"), jsInvoker),
+      bridging::fromJs<decltype(types.sleepMode)>(rt, value.getProperty(rt, "sleepMode"), jsInvoker),
+      bridging::fromJs<decltype(types.sleepRemainingMs)>(rt, value.getProperty(rt, "sleepRemainingMs"), jsInvoker),
+      bridging::fromJs<decltype(types.sleepDeadlineEpochMs)>(rt, value.getProperty(rt, "sleepDeadlineEpochMs"), jsInvoker),
+      bridging::fromJs<decltype(types.sleepDurationMs)>(rt, value.getProperty(rt, "sleepDurationMs"), jsInvoker),
+      bridging::fromJs<decltype(types.sleepFadeOut)>(rt, value.getProperty(rt, "sleepFadeOut"), jsInvoker),
+      bridging::fromJs<decltype(types.sleepExpired)>(rt, value.getProperty(rt, "sleepExpired"), jsInvoker),
+      bridging::fromJs<decltype(types.sleepExpiredRevision)>(rt, value.getProperty(rt, "sleepExpiredRevision"), jsInvoker)};
     return result;
   }
 
@@ -322,6 +336,27 @@ struct NativePlaybackNativePlaybackSnapshotBridging {
   static jsi::String videoErrorCodeToJs(jsi::Runtime &rt, decltype(types.videoErrorCode) value) {
     return bridging::toJs(rt, value);
   }
+  static jsi::String sleepModeToJs(jsi::Runtime &rt, decltype(types.sleepMode) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double sleepRemainingMsToJs(jsi::Runtime &rt, decltype(types.sleepRemainingMs) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double sleepDeadlineEpochMsToJs(jsi::Runtime &rt, decltype(types.sleepDeadlineEpochMs) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double sleepDurationMsToJs(jsi::Runtime &rt, decltype(types.sleepDurationMs) value) {
+    return bridging::toJs(rt, value);
+  }
+  static bool sleepFadeOutToJs(jsi::Runtime &rt, decltype(types.sleepFadeOut) value) {
+    return bridging::toJs(rt, value);
+  }
+  static bool sleepExpiredToJs(jsi::Runtime &rt, decltype(types.sleepExpired) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double sleepExpiredRevisionToJs(jsi::Runtime &rt, decltype(types.sleepExpiredRevision) value) {
+    return bridging::toJs(rt, value);
+  }
 #endif
 
   static jsi::Object toJs(
@@ -344,6 +379,13 @@ struct NativePlaybackNativePlaybackSnapshotBridging {
     result.setProperty(rt, "transitioning", bridging::toJs(rt, value.transitioning, jsInvoker));
     result.setProperty(rt, "coverVisible", bridging::toJs(rt, value.coverVisible, jsInvoker));
     result.setProperty(rt, "videoErrorCode", bridging::toJs(rt, value.videoErrorCode, jsInvoker));
+    result.setProperty(rt, "sleepMode", bridging::toJs(rt, value.sleepMode, jsInvoker));
+    result.setProperty(rt, "sleepRemainingMs", bridging::toJs(rt, value.sleepRemainingMs, jsInvoker));
+    result.setProperty(rt, "sleepDeadlineEpochMs", bridging::toJs(rt, value.sleepDeadlineEpochMs, jsInvoker));
+    result.setProperty(rt, "sleepDurationMs", bridging::toJs(rt, value.sleepDurationMs, jsInvoker));
+    result.setProperty(rt, "sleepFadeOut", bridging::toJs(rt, value.sleepFadeOut, jsInvoker));
+    result.setProperty(rt, "sleepExpired", bridging::toJs(rt, value.sleepExpired, jsInvoker));
+    result.setProperty(rt, "sleepExpiredRevision", bridging::toJs(rt, value.sleepExpiredRevision, jsInvoker));
     return result;
   }
 };
@@ -519,6 +561,9 @@ protected:
     methodMap_["setMuted"] = MethodMetadata {.argCount = 1, .invoker = __setMuted};
     methodMap_["setVideoEnabled"] = MethodMetadata {.argCount = 1, .invoker = __setVideoEnabled};
     methodMap_["setForeground"] = MethodMetadata {.argCount = 1, .invoker = __setForeground};
+    methodMap_["setSleepTimer"] = MethodMetadata {.argCount = 3, .invoker = __setSleepTimer};
+    methodMap_["setSleepTimerFade"] = MethodMetadata {.argCount = 1, .invoker = __setSleepTimerFade};
+    methodMap_["acknowledgeSleepTimerExpiration"] = MethodMetadata {.argCount = 1, .invoker = __acknowledgeSleepTimerExpiration};
     methodMap_["getSnapshot"] = MethodMetadata {.argCount = 0, .invoker = __getSnapshot};
     methodMap_["release"] = MethodMetadata {.argCount = 0, .invoker = __release};
     methodMap_["getRecoveryCheckpoint"] = MethodMetadata {.argCount = 0, .invoker = __getRecoveryCheckpoint};
@@ -589,6 +634,32 @@ private:
       "Expected setForeground(...) to have 2 parameters");
     return bridging::callFromJs<jsi::Value>(rt, &T::setForeground,  static_cast<NativePlaybackCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
       count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asBool());
+  }
+
+  static jsi::Value __setSleepTimer(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::setSleepTimer) == 4,
+      "Expected setSleepTimer(...) to have 4 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::setSleepTimer,  static_cast<NativePlaybackCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt),
+      count <= 1 ? throw jsi::JSError(rt, "Expected argument in position 1 to be passed") : args[1].asNumber(),
+      count <= 2 ? throw jsi::JSError(rt, "Expected argument in position 2 to be passed") : args[2].asBool());
+  }
+
+  static jsi::Value __setSleepTimerFade(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::setSleepTimerFade) == 2,
+      "Expected setSleepTimerFade(...) to have 2 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::setSleepTimerFade,  static_cast<NativePlaybackCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asBool());
+  }
+
+  static jsi::Value __acknowledgeSleepTimerExpiration(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::acknowledgeSleepTimerExpiration) == 2,
+      "Expected acknowledgeSleepTimerExpiration(...) to have 2 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::acknowledgeSleepTimerExpiration,  static_cast<NativePlaybackCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asNumber());
   }
 
   static jsi::Value __getSnapshot(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* /*args*/, size_t /*count*/) {

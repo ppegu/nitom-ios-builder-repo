@@ -44,9 +44,84 @@ static double recoveredHeard(NitomPlaybackRecovery *store)
   NSDictionary *value = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
   return [value[@"heardMs"] doubleValue];
 }
+static BOOL armSleep(NitomSleepTimer *timer, NSString *mode, double duration, double now, double position, NSString *attempt)
+{
+  return [timer configureMode:mode durationMs:duration fadeOut:YES nowMs:now epochMs:1700000000000
+    attemptId:attempt canonicalDurationMs:100000 positionMs:position];
+}
+static void sleepTimerTests(void)
+{
+  NitomSleepTimer *timer = [NitomSleepTimer new];
+  check([timer.mode isEqual:@"off"] && timer.fadeOut && !timer.blocked && timer.expiredRevision == 0, @"sleep defaults off with fade");
+  check(![timer dueAt:1000 positionMs:100000], @"off never expires");
+  for (NSNumber *duration in @[@900000, @1800000, @2700000, @3600000]) {
+    check(armSleep(timer, @"duration", duration.doubleValue, 1000, 10000, @"a") && timer.durationMs == duration.doubleValue &&
+      timer.deadlineEpochMs == 1700000000000 + duration.doubleValue, @"approved sleep duration preset and display deadline");
+  }
+  armSleep(timer, @"duration", 900000, 1000, 10000, @"a");
+  for (NSNumber *invalid in @[@(NAN), @(INFINITY), @(-1), @0, @1, @900000.5]) {
+    check(!armSleep(timer, @"duration", invalid.doubleValue, 1000, 10000, @"a") && timer.durationMs == 900000, @"invalid timer cannot partially replace state");
+  }
+  check(!armSleep(timer, @"unknown", 0, 1000, 10000, @"a"), @"unknown mode rejected");
+  check(!armSleep(timer, @"end_of_song", 0, 1000, 10000, @""), @"end requires current attempt");
+  check(![timer configureMode:@"end_of_song" durationMs:0 fadeOut:YES nowMs:1000 epochMs:0 attemptId:@"a" canonicalDurationMs:0 positionMs:0], @"end requires canonical duration");
+  check([timer remainingAt:61000 positionMs:10000] == 840000, @"paused and buffered media cannot postpone elapsed deadline");
+  [timer onAttempt:@"b"];
+  check([timer remainingAt:61000 positionMs:0] == 840000, @"duration survives track/attempt change");
+  check(![timer dueAt:900999 positionMs:0] && [timer dueAt:901000 positionMs:0], @"exact monotonic deadline");
+  check([timer gainAt:871000 positionMs:0] == 1 && [timer gainAt:886000 positionMs:0] == 0.5, @"last thirty seconds fade linearly");
+  double deadline = timer.deadlineEpochMs; [timer setFadeOut:NO];
+  check([timer gainAt:886000 positionMs:0] == 1 && timer.deadlineEpochMs == deadline, @"fade off preserves timer");
+  [timer setFadeOut:YES]; [timer acknowledgeExpiration:0];
+  check(timer.deadlineEpochMs == deadline && timer.durationMs == 900000 && [timer gainAt:886000 positionMs:0] == 0.5, @"fade on and unexpired acknowledgement preserve deadline");
+  double gain = [timer gainAt:886000 positionMs:0];
+  check(0.5 * gain == 0.25 && (0.5 + 0.5) * gain == 0.5 && 0 * gain == 0, @"sleep gain composes with both crossfade channels and mute");
+  check([timer nextDelayAt:1000 positionMs:0] == 870000 && [timer nextDelayAt:886000 positionMs:0] == 100, @"native timer wakes at fade window then bounded steps");
+  [timer setFadeOut:NO];
+  check([timer nextDelayAt:886000 positionMs:0] == 15000, @"no fade wakes at deadline");
+  armSleep(timer, @"end_of_song", 0, 1000, 10000, @"a"); [timer onAttempt:@"a"];
+  check([timer endsAttempt:@"a"] && [timer remainingAt:9000000 positionMs:10000] == 90000, @"end survives token renewal and paused wall time");
+  check(fabs([timer gainAt:1000 positionMs:80000] - 2.0 / 3) < 0.00001 && [timer gainAt:1000 positionMs:20000] == 1, @"end uses canonical seek position");
+  check([timer dueAt:1000 positionMs:100000], @"end expires at canonical end before repeat");
+  [timer onAttempt:@"same-song-new-occurrence"];
+  check([timer.mode isEqual:@"off"] && !timer.blocked, @"new occurrence cancels end timer");
+  armSleep(timer, @"end_of_song", 0, 1000, 90000, @"a");
+  check([timer gainAt:1000 positionMs:90000] == 1 && [timer gainAt:1000 positionMs:95000] == 0.5, @"short tail starts at full gain");
+  [timer expire];
+  check(timer.blocked && timer.expiredRevision == 1 && [timer.mode isEqual:@"off"], @"expiry latches after renderer stop");
+  [timer onAttempt:@"late-automatic-load"];
+  check(timer.blocked, @"automatic load cannot acknowledge expiry");
+  armSleep(timer, @"duration", 900000, 2000000, 0, @"b");
+  check(timer.blocked, @"arming a new timer does not resume expired playback");
+  [timer acknowledgeExpiration:1];
+  check(!timer.blocked && timer.expiredRevision == 1 && [timer remainingAt:2000000 positionMs:0] == 900000, @"explicit ack clears latch only");
+  NSUInteger revision = timer.revision; armSleep(timer, @"off", 0, 1000, 0, @"a");
+  check(timer.revision > revision && ![timer dueAt:9000000 positionMs:100000], @"off invalidates prior callbacks");
+  [timer expire]; check(timer.expiredRevision == 1, @"off cannot publish another expiry");
+  armSleep(timer, @"duration", 900000, 1000, 0, @"a"); [timer expire]; [timer clear];
+  check(!timer.blocked && [timer.mode isEqual:@"off"] && timer.expiredRevision == 2 && timer.fadeOut, @"clear cancels mode/latch and preserves monotonic expiry counter");
+
+  timer = [NitomSleepTimer new]; armSleep(timer, @"duration", 900000, 1000, 0, @"a");
+  NSUInteger intentRevision = timer.expiredRevision;
+  // Match the engine order when a queued JS command discovers a newly due deadline.
+  if ([timer dueAt:901000 positionMs:0]) { [timer expire]; }
+  [timer acknowledgeExpiration:intentRevision];
+  check(timer.blocked && timer.expiredRevision == 1, @"pre-deadline intent cannot acknowledge expiry discovered inside command");
+  [timer acknowledgeExpiration:2];
+  check(timer.blocked, @"future revision cannot acknowledge current expiry");
+  [timer acknowledgeExpiration:1];
+  check(!timer.blocked && timer.expiredRevision == 1, @"matching revision acknowledges current expiry");
+  armSleep(timer, @"duration", 900000, 1000, 0, @"a"); [timer expire]; [timer acknowledgeExpiration:1];
+  check(timer.blocked && timer.expiredRevision == 2, @"older expiry acknowledgement cannot clear a newer latch");
+  armSleep(timer, @"duration", 900000, 2000000, 0, @"b"); [timer acknowledgeExpiration:2];
+  check(!timer.blocked && [timer remainingAt:2000000 positionMs:0] == 900000, @"matching ack preserves separately armed future deadline");
+  [timer acknowledgeExpiration:2];
+  check([timer.mode isEqual:@"duration"] && [timer remainingAt:2000000 positionMs:0] == 900000, @"unblocked acknowledgement remains no-op");
+}
 int main(int argc, const char *argv[])
 {
   @autoreleasepool {
+    sleepTimerTests();
     NSString *code = nil;
     NSURL *signedURL = NitomPlaybackURL(source(), &code);
     check(signedURL != nil && code == nil, @"admit scoped gateway root");

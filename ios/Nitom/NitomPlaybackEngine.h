@@ -18,6 +18,9 @@
 - (void)setMuted:(BOOL)muted;
 - (void)setVideoEnabled:(BOOL)enabled;
 - (void)setForeground:(BOOL)foreground;
+- (BOOL)setSleepTimerMode:(NSString *)mode durationMs:(double)durationMs fadeOut:(BOOL)fadeOut;
+- (void)setSleepTimerFade:(BOOL)enabled;
+- (void)acknowledgeSleepTimerExpiration:(double)expectedExpiredRevision;
 - (NSDictionary *)snapshot;
 - (void)releasePlayback;
 - (void)registerView:(NitomVideoView *)view;

@@ -100,3 +100,90 @@ double NitomPlaybackElapsed(double previousPosition, double position, double ela
   if (advanced <= 0 || advanced > elapsedWall * 1.5 + 0.1) { return 0; }
   return fmin(advanced, elapsedWall);
 }
+
+@interface NitomSleepTimer ()
+- (void)resetMode;
+@end
+
+@implementation NitomSleepTimer {
+  NSString *_mode;
+  NSString *_endAttempt;
+  BOOL _fadeOut;
+  BOOL _blocked;
+  double _deadlineMs;
+  double _deadlineEpochMs;
+  double _durationMs;
+  double _endDurationMs;
+  double _fadeWindowMs;
+  NSUInteger _expiredRevision;
+  NSUInteger _revision;
+}
+- (instancetype)init
+{
+  if ((self = [super init])) { _fadeOut = YES; [self resetMode]; }
+  return self;
+}
+- (NSString *)mode { return _mode; }
+- (BOOL)fadeOut { return _fadeOut; }
+- (BOOL)blocked { return _blocked; }
+- (double)deadlineEpochMs { return _deadlineEpochMs; }
+- (double)durationMs { return _durationMs; }
+- (NSUInteger)expiredRevision { return _expiredRevision; }
+- (NSUInteger)revision { return _revision; }
+- (void)resetMode
+{
+  _mode = @"off"; _deadlineMs = 0; _deadlineEpochMs = 0; _durationMs = 0;
+  _endAttempt = @""; _endDurationMs = 0; _fadeWindowMs = 30000;
+}
+- (BOOL)configureMode:(NSString *)mode durationMs:(double)durationMs fadeOut:(BOOL)fadeOut
+               nowMs:(double)nowMs epochMs:(double)epochMs attemptId:(NSString *)attemptId
+  canonicalDurationMs:(double)canonicalDurationMs positionMs:(double)positionMs
+{
+  if (![@[@"off", @"duration", @"end_of_song"] containsObject:mode] || !isfinite(durationMs) ||
+      !isfinite(nowMs) || !isfinite(epochMs) || !isfinite(canonicalDurationMs) || !isfinite(positionMs)) { return NO; }
+  if ([mode isEqual:@"duration"] ? !(durationMs == 900000 || durationMs == 1800000 || durationMs == 2700000 || durationMs == 3600000) : durationMs != 0) { return NO; }
+  if ([mode isEqual:@"end_of_song"] && (!attemptId.length || canonicalDurationMs <= 0)) { return NO; }
+  [self resetMode]; _mode = [mode copy]; _fadeOut = fadeOut;
+  if ([mode isEqual:@"duration"]) {
+    _durationMs = durationMs; _deadlineMs = nowMs + durationMs; _deadlineEpochMs = epochMs + durationMs;
+  } else if ([mode isEqual:@"end_of_song"]) {
+    _endAttempt = [attemptId copy]; _endDurationMs = canonicalDurationMs;
+    _fadeWindowMs = fmin(30000, fmax(canonicalDurationMs - positionMs, 1));
+  }
+  ++_revision; return YES;
+}
+- (void)setFadeOut:(BOOL)fadeOut { _fadeOut = fadeOut; ++_revision; }
+- (void)onAttempt:(NSString *)attemptId
+{
+  if ([_mode isEqual:@"end_of_song"] && ![_endAttempt isEqual:attemptId]) { [self resetMode]; ++_revision; }
+}
+- (BOOL)endsAttempt:(NSString *)attemptId { return [_mode isEqual:@"end_of_song"] && [_endAttempt isEqual:attemptId]; }
+- (double)remainingAt:(double)nowMs positionMs:(double)positionMs
+{
+  if ([_mode isEqual:@"duration"]) { return fmax(_deadlineMs - nowMs, 0); }
+  if ([_mode isEqual:@"end_of_song"]) { return fmax(_endDurationMs - fmax(positionMs, 0), 0); }
+  return 0;
+}
+- (BOOL)dueAt:(double)nowMs positionMs:(double)positionMs
+{ return ![_mode isEqual:@"off"] && [self remainingAt:nowMs positionMs:positionMs] == 0; }
+- (double)gainAt:(double)nowMs positionMs:(double)positionMs
+{
+  if (!_fadeOut || [_mode isEqual:@"off"]) { return 1; }
+  return fmin(fmax([self remainingAt:nowMs positionMs:positionMs] / _fadeWindowMs, 0), 1);
+}
+- (double)nextDelayAt:(double)nowMs positionMs:(double)positionMs
+{
+  double remaining = [self remainingAt:nowMs positionMs:positionMs];
+  if ([_mode isEqual:@"end_of_song"]) { return 100; }
+  if (!_fadeOut) { return fmax(remaining, 1); }
+  return remaining > 30000 ? remaining - 30000 : fmin(fmax(remaining, 1), 100);
+}
+- (void)expire
+{
+  if ([_mode isEqual:@"off"]) { return; }
+  [self resetMode]; _blocked = YES; ++_expiredRevision; ++_revision;
+}
+- (void)acknowledgeExpiration:(NSUInteger)expectedRevision
+{ if (_blocked && _expiredRevision == expectedRevision) { _blocked = NO; } }
+- (void)clear { [self resetMode]; _fadeOut = YES; _blocked = NO; ++_revision; }
+@end

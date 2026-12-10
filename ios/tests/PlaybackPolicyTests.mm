@@ -31,7 +31,8 @@ static void rejects(NSDictionary *candidate, NSString *reason)
 static NSDictionary *reportingContext(NSString *attempt)
 {
   return @{@"attemptId": attempt, @"owner": @"usr_0001J00000000000000000000000", @"itemId": source()[@"id"],
-    @"kind": @"track", @"durationMs": @100000, @"at": @"2026-12-09T04:00:00.000Z", @"history": @YES, @"heardMsBase": @100};
+    @"kind": @"track", @"durationMs": @100000, @"at": @"2026-12-09T04:00:00.000Z", @"history": @YES, @"heardMsBase": @100,
+    @"context": @{@"type": @"playlist", @"id": @"pls_0001J00000000000000000000000"}};
 }
 static NSString *json(NSDictionary *value)
 {
@@ -107,6 +108,9 @@ int main(int argc, const char *argv[])
     NSString *attempt = @"req_01J00000000000000000000000";
     NSDictionary *context = reportingContext(attempt);
     check(NitomPlaybackReportingContext(json(context), source()[@"id"], @"track") != nil, @"validate report context");
+    check([NitomPlaybackReportingContext(json(context), source()[@"id"], @"track")[@"context"] isEqual:context[@"context"]], @"keep optional collection origin through source parsing");
+    NSMutableDictionary *legacy = [context mutableCopy]; [legacy removeObjectForKey:@"context"];
+    check(NitomPlaybackReportingContext(json(legacy), source()[@"id"], @"track") != nil, @"legacy reporting contexts remain valid");
     check(NitomPlaybackReportingContext(json(context), source()[@"id"], @"reel") == nil, @"report kind must match active source");
     check(NitomPlaybackReportingContext(json(context), @"trk_01J11111111111111111111111", @"track") == nil, @"report item must match active source");
     check(NitomPlaybackReportingContext(@"", source()[@"id"], @"track") == nil, @"preload context never reports");
@@ -128,6 +132,11 @@ int main(int argc, const char *argv[])
     NSUInteger revision = [store registerContext:context];
     [store writeContext:context playedMs:500 revision:revision];
     check(recoveredHeard(store) == 600, @"checkpoint adds native play time to base");
+    NSDictionary *recovered = [NSJSONSerialization JSONObjectWithData:[[store checkpoint] dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil];
+    check([recovered[@"context"] isEqual:context[@"context"]], @"keep collection origin in the persisted checkpoint");
+    NitomPlaybackRecovery *reopened = [[NitomPlaybackRecovery alloc] initWithDirectory:url];
+    recovered = [NSJSONSerialization JSONObjectWithData:[[reopened checkpoint] dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil];
+    check([recovered[@"context"] isEqual:context[@"context"]], @"collection origin survives a new recovery store/process");
     [store writeContext:context playedMs:200 revision:revision];
     check(recoveredHeard(store) == 600, @"checkpoint never moves backwards");
     NSMutableDictionary *renewed = [context mutableCopy]; renewed[@"heardMsBase"] = @600;

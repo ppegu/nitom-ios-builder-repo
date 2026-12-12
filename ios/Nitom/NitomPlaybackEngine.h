@@ -10,6 +10,9 @@
 // All engine/view state is confined to the main queue, including AVPlayer callbacks.
 @interface NitomPlaybackEngine : NSObject
 + (instancetype)shared;
++ (instancetype)existing;
+/** Actual visible decoded frame only; never creates a player or substitutes a poster/cover. */
+- (UIImage *)shareFrameForItem:(NSString *)itemId mediaVersion:(double)mediaVersion generation:(double)generation;
 - (void)load:(NSDictionary *)source autoplay:(BOOL)autoplay positionMs:(double)positionMs;
 - (BOOL)setPreloads:(NSArray *)sources limit:(double)limit errorCode:(NSString **)errorCode;
 - (void)play;

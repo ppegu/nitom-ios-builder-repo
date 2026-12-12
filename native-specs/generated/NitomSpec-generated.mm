@@ -97,6 +97,58 @@ namespace facebook::react {
   }
 } // namespace facebook::react
 
+@implementation NativePhotosSpecBase
+
+
+- (void)setEventEmitterCallback:(EventEmitterCallbackWrapper *)eventEmitterCallbackWrapper
+{
+  _eventEmitterCallback = std::move(eventEmitterCallbackWrapper->_eventEmitterCallback);
+}
+@end
+
+
+namespace facebook::react {
+  
+    static facebook::jsi::Value __hostFunction_NativePhotosSpecJSI_chooseSquare(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "chooseSquare", @selector(chooseSquare:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativePhotosSpecJSI_takeSquare(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "takeSquare", @selector(takeSquare:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativePhotosSpecJSI_readBase64(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "readBase64", @selector(readBase64:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativePhotosSpecJSI_discardPhoto(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "discardPhoto", @selector(discardPhoto:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativePhotosSpecJSI_clear(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "clear", @selector(clear:reject:), args, count);
+    }
+
+  NativePhotosSpecJSI::NativePhotosSpecJSI(const ObjCTurboModule::InitParams &params)
+    : ObjCTurboModule(params) {
+      
+        methodMap_["chooseSquare"] = MethodMetadata {1, __hostFunction_NativePhotosSpecJSI_chooseSquare};
+        
+        
+        methodMap_["takeSquare"] = MethodMetadata {1, __hostFunction_NativePhotosSpecJSI_takeSquare};
+        
+        
+        methodMap_["readBase64"] = MethodMetadata {1, __hostFunction_NativePhotosSpecJSI_readBase64};
+        
+        
+        methodMap_["discardPhoto"] = MethodMetadata {1, __hostFunction_NativePhotosSpecJSI_discardPhoto};
+        
+        
+        methodMap_["clear"] = MethodMetadata {0, __hostFunction_NativePhotosSpecJSI_clear};
+        
+  }
+} // namespace facebook::react
+
 @implementation NativePlaybackSpecBase
 
 
@@ -220,6 +272,150 @@ namespace facebook::react {
         
         
         methodMap_["clearRecoveryCheckpoint"] = MethodMetadata {1, __hostFunction_NativePlaybackSpecJSI_clearRecoveryCheckpoint};
+        
+  }
+} // namespace facebook::react
+
+@implementation NativeShareSpecBase
+
+
+- (void)setEventEmitterCallback:(EventEmitterCallbackWrapper *)eventEmitterCallbackWrapper
+{
+  _eventEmitterCallback = std::move(eventEmitterCallbackWrapper->_eventEmitterCallback);
+}
+@end
+
+@implementation RCTCxxConvert (NativeShare_NativeStoryInput)
++ (RCTManagedPointer *)JS_NativeShare_NativeStoryInput:(id)json
+{
+  return facebook::react::managedPointer<JS::NativeShare::NativeStoryInput>(json);
+}
+@end
+namespace facebook::react {
+  
+    static facebook::jsi::Value __hostFunction_NativeShareSpecJSI_prepareStory(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "prepareStory", @selector(prepareStory:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativeShareSpecJSI_shareContent(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "shareContent", @selector(shareContent:message:url:imageUri:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativeShareSpecJSI_copyLink(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "copyLink", @selector(copyLink:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativeShareSpecJSI_discardStory(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "discardStory", @selector(discardStory:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativeShareSpecJSI_clear(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "clear", @selector(clear:reject:), args, count);
+    }
+
+  NativeShareSpecJSI::NativeShareSpecJSI(const ObjCTurboModule::InitParams &params)
+    : ObjCTurboModule(params) {
+      
+        methodMap_["prepareStory"] = MethodMetadata {1, __hostFunction_NativeShareSpecJSI_prepareStory};
+        setMethodArgConversionSelector(@"prepareStory", 0, @"JS_NativeShare_NativeStoryInput:");
+        
+        methodMap_["shareContent"] = MethodMetadata {4, __hostFunction_NativeShareSpecJSI_shareContent};
+        
+        
+        methodMap_["copyLink"] = MethodMetadata {1, __hostFunction_NativeShareSpecJSI_copyLink};
+        
+        
+        methodMap_["discardStory"] = MethodMetadata {1, __hostFunction_NativeShareSpecJSI_discardStory};
+        
+        
+        methodMap_["clear"] = MethodMetadata {0, __hostFunction_NativeShareSpecJSI_clear};
+        
+  }
+} // namespace facebook::react
+
+@implementation NativeUploadFilesSpecBase
+
+
+- (void)setEventEmitterCallback:(EventEmitterCallbackWrapper *)eventEmitterCallbackWrapper
+{
+  _eventEmitterCallback = std::move(eventEmitterCallbackWrapper->_eventEmitterCallback);
+}
+@end
+
+
+namespace facebook::react {
+  
+    static facebook::jsi::Value __hostFunction_NativeUploadFilesSpecJSI_bindOwner(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "bindOwner", @selector(bindOwner:epoch:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativeUploadFilesSpecJSI_choose(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "choose", @selector(choose:role:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativeUploadFilesSpecJSI_captureImage(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "captureImage", @selector(captureImage:role:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativeUploadFilesSpecJSI_putPart(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "putPart", @selector(putPart:handle:partNumber:partSizeBytes:url:expiresAtMs:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativeUploadFilesSpecJSI_putKycDocument(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "putKycDocument", @selector(putKycDocument:handle:apiOrigin:side:accessToken:clientHeaders:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativeUploadFilesSpecJSI_putArtistPhoto(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "putArtistPhoto", @selector(putArtistPhoto:handle:apiOrigin:kind:accessToken:clientHeaders:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativeUploadFilesSpecJSI_progress(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "progress", @selector(progress:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativeUploadFilesSpecJSI_cancel(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "cancel", @selector(cancel:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativeUploadFilesSpecJSI_discard(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "discard", @selector(discard:resolve:reject:), args, count);
+    }
+
+    static facebook::jsi::Value __hostFunction_NativeUploadFilesSpecJSI_clear(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "clear", @selector(clear:reject:), args, count);
+    }
+
+  NativeUploadFilesSpecJSI::NativeUploadFilesSpecJSI(const ObjCTurboModule::InitParams &params)
+    : ObjCTurboModule(params) {
+      
+        methodMap_["bindOwner"] = MethodMetadata {2, __hostFunction_NativeUploadFilesSpecJSI_bindOwner};
+        
+        
+        methodMap_["choose"] = MethodMetadata {2, __hostFunction_NativeUploadFilesSpecJSI_choose};
+        
+        
+        methodMap_["captureImage"] = MethodMetadata {2, __hostFunction_NativeUploadFilesSpecJSI_captureImage};
+        
+        
+        methodMap_["putPart"] = MethodMetadata {6, __hostFunction_NativeUploadFilesSpecJSI_putPart};
+        
+        
+        methodMap_["putKycDocument"] = MethodMetadata {6, __hostFunction_NativeUploadFilesSpecJSI_putKycDocument};
+        
+        
+        methodMap_["putArtistPhoto"] = MethodMetadata {6, __hostFunction_NativeUploadFilesSpecJSI_putArtistPhoto};
+        
+        
+        methodMap_["progress"] = MethodMetadata {1, __hostFunction_NativeUploadFilesSpecJSI_progress};
+        
+        
+        methodMap_["cancel"] = MethodMetadata {1, __hostFunction_NativeUploadFilesSpecJSI_cancel};
+        
+        
+        methodMap_["discard"] = MethodMetadata {1, __hostFunction_NativeUploadFilesSpecJSI_discard};
+        
+        
+        methodMap_["clear"] = MethodMetadata {0, __hostFunction_NativeUploadFilesSpecJSI_clear};
         
   }
 } // namespace facebook::react

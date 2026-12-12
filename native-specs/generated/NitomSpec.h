@@ -91,6 +91,44 @@ namespace facebook::react {
     NativeGoogleSignInSpecJSI(const ObjCTurboModule::InitParams &params);
   };
 } // namespace facebook::react
+
+@protocol NativePhotosSpec <RCTBridgeModule, RCTTurboModule>
+
+- (void)chooseSquare:(NSString *)requestId
+             resolve:(RCTPromiseResolveBlock)resolve
+              reject:(RCTPromiseRejectBlock)reject;
+- (void)takeSquare:(NSString *)requestId
+           resolve:(RCTPromiseResolveBlock)resolve
+            reject:(RCTPromiseRejectBlock)reject;
+- (void)readBase64:(NSString *)uri
+           resolve:(RCTPromiseResolveBlock)resolve
+            reject:(RCTPromiseRejectBlock)reject;
+- (void)discardPhoto:(NSString *)uri
+             resolve:(RCTPromiseResolveBlock)resolve
+              reject:(RCTPromiseRejectBlock)reject;
+- (void)clear:(RCTPromiseResolveBlock)resolve
+       reject:(RCTPromiseRejectBlock)reject;
+
+@end
+
+@interface NativePhotosSpecBase : NSObject {
+@protected
+facebook::react::EventEmitterCallback _eventEmitterCallback;
+}
+- (void)setEventEmitterCallback:(EventEmitterCallbackWrapper *)eventEmitterCallbackWrapper;
+
+
+@end
+
+namespace facebook::react {
+  /**
+   * ObjC++ class for module 'NativePhotos'
+   */
+  class JSI_EXPORT NativePhotosSpecJSI : public ObjCTurboModule {
+  public:
+    NativePhotosSpecJSI(const ObjCTurboModule::InitParams &params);
+  };
+} // namespace facebook::react
 namespace JS {
   namespace NativePlayback {
     struct NativePlaybackSource {
@@ -190,6 +228,142 @@ namespace facebook::react {
     NativePlaybackSpecJSI(const ObjCTurboModule::InitParams &params);
   };
 } // namespace facebook::react
+namespace JS {
+  namespace NativeShare {
+    struct NativeStoryInput {
+      NSString *requestId() const;
+      NSString *itemId() const;
+      double mediaVersion() const;
+      double generation() const;
+      NSString *title() const;
+      NSString *artist() const;
+      NSString *coverUrl() const;
+      NSString *lyric() const;
+      NSString *style() const;
+      NSString *shareUrl() const;
+
+      NativeStoryInput(NSDictionary *const v) : _v(v) {}
+    private:
+      NSDictionary *_v;
+    };
+  }
+}
+
+@interface RCTCxxConvert (NativeShare_NativeStoryInput)
++ (RCTManagedPointer *)JS_NativeShare_NativeStoryInput:(id)json;
+@end
+@protocol NativeShareSpec <RCTBridgeModule, RCTTurboModule>
+
+- (void)prepareStory:(JS::NativeShare::NativeStoryInput &)input
+             resolve:(RCTPromiseResolveBlock)resolve
+              reject:(RCTPromiseRejectBlock)reject;
+- (void)shareContent:(NSString *)requestId
+             message:(NSString *)message
+                 url:(NSString *)url
+            imageUri:(NSString *)imageUri
+             resolve:(RCTPromiseResolveBlock)resolve
+              reject:(RCTPromiseRejectBlock)reject;
+- (void)copyLink:(NSString *)url
+         resolve:(RCTPromiseResolveBlock)resolve
+          reject:(RCTPromiseRejectBlock)reject;
+- (void)discardStory:(NSString *)uri
+             resolve:(RCTPromiseResolveBlock)resolve
+              reject:(RCTPromiseRejectBlock)reject;
+- (void)clear:(RCTPromiseResolveBlock)resolve
+       reject:(RCTPromiseRejectBlock)reject;
+
+@end
+
+@interface NativeShareSpecBase : NSObject {
+@protected
+facebook::react::EventEmitterCallback _eventEmitterCallback;
+}
+- (void)setEventEmitterCallback:(EventEmitterCallbackWrapper *)eventEmitterCallbackWrapper;
+
+
+@end
+
+namespace facebook::react {
+  /**
+   * ObjC++ class for module 'NativeShare'
+   */
+  class JSI_EXPORT NativeShareSpecJSI : public ObjCTurboModule {
+  public:
+    NativeShareSpecJSI(const ObjCTurboModule::InitParams &params);
+  };
+} // namespace facebook::react
+
+@protocol NativeUploadFilesSpec <RCTBridgeModule, RCTTurboModule>
+
+- (void)bindOwner:(NSString *)ownerId
+            epoch:(NSString *)epoch
+          resolve:(RCTPromiseResolveBlock)resolve
+           reject:(RCTPromiseRejectBlock)reject;
+- (void)choose:(NSString *)requestId
+          role:(NSString *)role
+       resolve:(RCTPromiseResolveBlock)resolve
+        reject:(RCTPromiseRejectBlock)reject;
+- (void)captureImage:(NSString *)requestId
+                role:(NSString *)role
+             resolve:(RCTPromiseResolveBlock)resolve
+              reject:(RCTPromiseRejectBlock)reject;
+- (void)putPart:(NSString *)requestId
+         handle:(NSString *)handle
+     partNumber:(double)partNumber
+  partSizeBytes:(double)partSizeBytes
+            url:(NSString *)url
+    expiresAtMs:(double)expiresAtMs
+        resolve:(RCTPromiseResolveBlock)resolve
+         reject:(RCTPromiseRejectBlock)reject;
+- (void)putKycDocument:(NSString *)requestId
+                handle:(NSString *)handle
+             apiOrigin:(NSString *)apiOrigin
+                  side:(NSString *)side
+           accessToken:(NSString *)accessToken
+         clientHeaders:(NSString *)clientHeaders
+               resolve:(RCTPromiseResolveBlock)resolve
+                reject:(RCTPromiseRejectBlock)reject;
+- (void)putArtistPhoto:(NSString *)requestId
+                handle:(NSString *)handle
+             apiOrigin:(NSString *)apiOrigin
+                  kind:(NSString *)kind
+           accessToken:(NSString *)accessToken
+         clientHeaders:(NSString *)clientHeaders
+               resolve:(RCTPromiseResolveBlock)resolve
+                reject:(RCTPromiseRejectBlock)reject;
+- (void)progress:(NSString *)requestId
+         resolve:(RCTPromiseResolveBlock)resolve
+          reject:(RCTPromiseRejectBlock)reject;
+- (void)cancel:(NSString *)requestId
+       resolve:(RCTPromiseResolveBlock)resolve
+        reject:(RCTPromiseRejectBlock)reject;
+- (void)discard:(NSString *)handle
+        resolve:(RCTPromiseResolveBlock)resolve
+         reject:(RCTPromiseRejectBlock)reject;
+- (void)clear:(RCTPromiseResolveBlock)resolve
+       reject:(RCTPromiseRejectBlock)reject;
+
+@end
+
+@interface NativeUploadFilesSpecBase : NSObject {
+@protected
+facebook::react::EventEmitterCallback _eventEmitterCallback;
+}
+- (void)setEventEmitterCallback:(EventEmitterCallbackWrapper *)eventEmitterCallbackWrapper;
+
+
+@end
+
+namespace facebook::react {
+  /**
+   * ObjC++ class for module 'NativeUploadFiles'
+   */
+  class JSI_EXPORT NativeUploadFilesSpecJSI : public ObjCTurboModule {
+  public:
+    NativeUploadFilesSpecJSI(const ObjCTurboModule::InitParams &params);
+  };
+} // namespace facebook::react
+
 
 
 inline NSString *JS::NativePlayback::NativePlaybackSource::id_() const
@@ -292,5 +466,56 @@ inline NSString *JS::NativePlayback::NativePlaybackSource::reportingContext() co
   id const p = _v[@"reportingContext"];
   return RCTBridgingToString(p);
 }
+inline NSString *JS::NativeShare::NativeStoryInput::requestId() const
+{
+  id const p = _v[@"requestId"];
+  return RCTBridgingToString(p);
+}
+inline NSString *JS::NativeShare::NativeStoryInput::itemId() const
+{
+  id const p = _v[@"itemId"];
+  return RCTBridgingToString(p);
+}
+inline double JS::NativeShare::NativeStoryInput::mediaVersion() const
+{
+  id const p = _v[@"mediaVersion"];
+  return RCTBridgingToDouble(p);
+}
+inline double JS::NativeShare::NativeStoryInput::generation() const
+{
+  id const p = _v[@"generation"];
+  return RCTBridgingToDouble(p);
+}
+inline NSString *JS::NativeShare::NativeStoryInput::title() const
+{
+  id const p = _v[@"title"];
+  return RCTBridgingToString(p);
+}
+inline NSString *JS::NativeShare::NativeStoryInput::artist() const
+{
+  id const p = _v[@"artist"];
+  return RCTBridgingToString(p);
+}
+inline NSString *JS::NativeShare::NativeStoryInput::coverUrl() const
+{
+  id const p = _v[@"coverUrl"];
+  return RCTBridgingToString(p);
+}
+inline NSString *JS::NativeShare::NativeStoryInput::lyric() const
+{
+  id const p = _v[@"lyric"];
+  return RCTBridgingToString(p);
+}
+inline NSString *JS::NativeShare::NativeStoryInput::style() const
+{
+  id const p = _v[@"style"];
+  return RCTBridgingToString(p);
+}
+inline NSString *JS::NativeShare::NativeStoryInput::shareUrl() const
+{
+  id const p = _v[@"shareUrl"];
+  return RCTBridgingToString(p);
+}
+
 NS_ASSUME_NONNULL_END
 #endif // NitomSpec_H

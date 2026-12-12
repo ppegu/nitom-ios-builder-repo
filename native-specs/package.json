@@ -11,7 +11,10 @@
       "modulesProvider": {
         "NitomAppInfo": "NitomAppInfo",
         "NitomGoogleSignIn": "NitomGoogleSignIn",
-        "NitomPlayback": "NitomPlayback"
+        "NitomPlayback": "NitomPlayback",
+        "NitomPhotos": "NitomPhotos",
+        "NitomUploadFiles": "NitomUploadFiles",
+        "NitomShare": "NitomShare"
       }
     }
   }

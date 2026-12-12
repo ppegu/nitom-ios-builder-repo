@@ -225,6 +225,132 @@ private:
 };
 
 
+#pragma mark - NativePhotosNativePhoto
+
+template <typename P0, typename P1, typename P2, typename P3, typename P4, typename P5>
+struct NativePhotosNativePhoto {
+  P0 status{};
+  P1 uri{};
+  P2 width{};
+  P3 height{};
+  P4 bytes{};
+  P5 mime;
+  bool operator==(const NativePhotosNativePhoto &other) const {
+    return status == other.status && uri == other.uri && width == other.width && height == other.height && bytes == other.bytes && mime == other.mime;
+  }
+};
+
+template <typename T>
+struct NativePhotosNativePhotoBridging {
+  static T types;
+
+  static T fromJs(
+      jsi::Runtime &rt,
+      const jsi::Object &value,
+      const std::shared_ptr<CallInvoker> &jsInvoker) {
+    T result{
+      bridging::fromJs<decltype(types.status)>(rt, value.getProperty(rt, "status"), jsInvoker),
+      bridging::fromJs<decltype(types.uri)>(rt, value.getProperty(rt, "uri"), jsInvoker),
+      bridging::fromJs<decltype(types.width)>(rt, value.getProperty(rt, "width"), jsInvoker),
+      bridging::fromJs<decltype(types.height)>(rt, value.getProperty(rt, "height"), jsInvoker),
+      bridging::fromJs<decltype(types.bytes)>(rt, value.getProperty(rt, "bytes"), jsInvoker),
+      bridging::fromJs<decltype(types.mime)>(rt, value.getProperty(rt, "mime"), jsInvoker)};
+    return result;
+  }
+
+#ifdef DEBUG
+  static jsi::String statusToJs(jsi::Runtime &rt, decltype(types.status) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String uriToJs(jsi::Runtime &rt, decltype(types.uri) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double widthToJs(jsi::Runtime &rt, decltype(types.width) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double heightToJs(jsi::Runtime &rt, decltype(types.height) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double bytesToJs(jsi::Runtime &rt, decltype(types.bytes) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String mimeToJs(jsi::Runtime &rt, decltype(types.mime) value) {
+    return bridging::toJs(rt, value);
+  }
+#endif
+
+  static jsi::Object toJs(
+      jsi::Runtime &rt,
+      const T &value,
+      const std::shared_ptr<CallInvoker> &jsInvoker) {
+    auto result = facebook::jsi::Object(rt);
+    result.setProperty(rt, "status", bridging::toJs(rt, value.status, jsInvoker));
+    result.setProperty(rt, "uri", bridging::toJs(rt, value.uri, jsInvoker));
+    result.setProperty(rt, "width", bridging::toJs(rt, value.width, jsInvoker));
+    result.setProperty(rt, "height", bridging::toJs(rt, value.height, jsInvoker));
+    result.setProperty(rt, "bytes", bridging::toJs(rt, value.bytes, jsInvoker));
+    result.setProperty(rt, "mime", bridging::toJs(rt, value.mime, jsInvoker));
+    return result;
+  }
+};
+
+
+template <typename T>
+class JSI_EXPORT NativePhotosCxxSpec : public TurboModule {
+public:
+  static constexpr std::string_view kModuleName = "NitomPhotos";
+
+protected:
+  NativePhotosCxxSpec(std::shared_ptr<CallInvoker> jsInvoker) : TurboModule(std::string{NativePhotosCxxSpec::kModuleName}, jsInvoker) {
+    methodMap_["chooseSquare"] = MethodMetadata {.argCount = 1, .invoker = __chooseSquare};
+    methodMap_["takeSquare"] = MethodMetadata {.argCount = 1, .invoker = __takeSquare};
+    methodMap_["readBase64"] = MethodMetadata {.argCount = 1, .invoker = __readBase64};
+    methodMap_["discardPhoto"] = MethodMetadata {.argCount = 1, .invoker = __discardPhoto};
+    methodMap_["clear"] = MethodMetadata {.argCount = 0, .invoker = __clear};
+  }
+  
+private:
+  static jsi::Value __chooseSquare(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::chooseSquare) == 2,
+      "Expected chooseSquare(...) to have 2 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::chooseSquare,  static_cast<NativePhotosCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt));
+  }
+
+  static jsi::Value __takeSquare(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::takeSquare) == 2,
+      "Expected takeSquare(...) to have 2 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::takeSquare,  static_cast<NativePhotosCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt));
+  }
+
+  static jsi::Value __readBase64(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::readBase64) == 2,
+      "Expected readBase64(...) to have 2 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::readBase64,  static_cast<NativePhotosCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt));
+  }
+
+  static jsi::Value __discardPhoto(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::discardPhoto) == 2,
+      "Expected discardPhoto(...) to have 2 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::discardPhoto,  static_cast<NativePhotosCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt));
+  }
+
+  static jsi::Value __clear(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* /*args*/, size_t /*count*/) {
+    static_assert(
+      bridging::getParameterCount(&T::clear) == 1,
+      "Expected clear(...) to have 1 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::clear,  static_cast<NativePhotosCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule));
+  }
+};
+
+
 #pragma mark - NativePlaybackNativePlaybackSnapshot
 
 template <typename P0, typename P1, typename P2, typename P3, typename P4, typename P5, typename P6, typename P7, typename P8, typename P9, typename P10, typename P11, typename P12, typename P13, typename P14, typename P15, typename P16, typename P17, typename P18, typename P19, typename P20, typename P21>
@@ -689,6 +815,643 @@ private:
       "Expected clearRecoveryCheckpoint(...) to have 2 parameters");
     bridging::callFromJs<void>(rt, &T::clearRecoveryCheckpoint,  static_cast<NativePlaybackCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
       count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt));return jsi::Value::undefined();
+  }
+};
+
+
+#pragma mark - NativeShareNativeShareResult
+
+template <typename P0>
+struct NativeShareNativeShareResult {
+  P0 outcome;
+  bool operator==(const NativeShareNativeShareResult &other) const {
+    return outcome == other.outcome;
+  }
+};
+
+template <typename T>
+struct NativeShareNativeShareResultBridging {
+  static T types;
+
+  static T fromJs(
+      jsi::Runtime &rt,
+      const jsi::Object &value,
+      const std::shared_ptr<CallInvoker> &jsInvoker) {
+    T result{
+      bridging::fromJs<decltype(types.outcome)>(rt, value.getProperty(rt, "outcome"), jsInvoker)};
+    return result;
+  }
+
+#ifdef DEBUG
+  static jsi::String outcomeToJs(jsi::Runtime &rt, decltype(types.outcome) value) {
+    return bridging::toJs(rt, value);
+  }
+#endif
+
+  static jsi::Object toJs(
+      jsi::Runtime &rt,
+      const T &value,
+      const std::shared_ptr<CallInvoker> &jsInvoker) {
+    auto result = facebook::jsi::Object(rt);
+    result.setProperty(rt, "outcome", bridging::toJs(rt, value.outcome, jsInvoker));
+    return result;
+  }
+};
+
+
+
+#pragma mark - NativeShareNativeStory
+
+template <typename P0, typename P1, typename P2>
+struct NativeShareNativeStory {
+  P0 uri{};
+  P1 width{};
+  P2 height;
+  bool operator==(const NativeShareNativeStory &other) const {
+    return uri == other.uri && width == other.width && height == other.height;
+  }
+};
+
+template <typename T>
+struct NativeShareNativeStoryBridging {
+  static T types;
+
+  static T fromJs(
+      jsi::Runtime &rt,
+      const jsi::Object &value,
+      const std::shared_ptr<CallInvoker> &jsInvoker) {
+    T result{
+      bridging::fromJs<decltype(types.uri)>(rt, value.getProperty(rt, "uri"), jsInvoker),
+      bridging::fromJs<decltype(types.width)>(rt, value.getProperty(rt, "width"), jsInvoker),
+      bridging::fromJs<decltype(types.height)>(rt, value.getProperty(rt, "height"), jsInvoker)};
+    return result;
+  }
+
+#ifdef DEBUG
+  static jsi::String uriToJs(jsi::Runtime &rt, decltype(types.uri) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double widthToJs(jsi::Runtime &rt, decltype(types.width) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double heightToJs(jsi::Runtime &rt, decltype(types.height) value) {
+    return bridging::toJs(rt, value);
+  }
+#endif
+
+  static jsi::Object toJs(
+      jsi::Runtime &rt,
+      const T &value,
+      const std::shared_ptr<CallInvoker> &jsInvoker) {
+    auto result = facebook::jsi::Object(rt);
+    result.setProperty(rt, "uri", bridging::toJs(rt, value.uri, jsInvoker));
+    result.setProperty(rt, "width", bridging::toJs(rt, value.width, jsInvoker));
+    result.setProperty(rt, "height", bridging::toJs(rt, value.height, jsInvoker));
+    return result;
+  }
+};
+
+
+
+#pragma mark - NativeShareNativeStoryInput
+
+template <typename P0, typename P1, typename P2, typename P3, typename P4, typename P5, typename P6, typename P7, typename P8, typename P9>
+struct NativeShareNativeStoryInput {
+  P0 requestId{};
+  P1 itemId{};
+  P2 mediaVersion{};
+  P3 generation{};
+  P4 title{};
+  P5 artist{};
+  P6 coverUrl{};
+  P7 lyric{};
+  P8 style{};
+  P9 shareUrl;
+  bool operator==(const NativeShareNativeStoryInput &other) const {
+    return requestId == other.requestId && itemId == other.itemId && mediaVersion == other.mediaVersion && generation == other.generation && title == other.title && artist == other.artist && coverUrl == other.coverUrl && lyric == other.lyric && style == other.style && shareUrl == other.shareUrl;
+  }
+};
+
+template <typename T>
+struct NativeShareNativeStoryInputBridging {
+  static T types;
+
+  static T fromJs(
+      jsi::Runtime &rt,
+      const jsi::Object &value,
+      const std::shared_ptr<CallInvoker> &jsInvoker) {
+    T result{
+      bridging::fromJs<decltype(types.requestId)>(rt, value.getProperty(rt, "requestId"), jsInvoker),
+      bridging::fromJs<decltype(types.itemId)>(rt, value.getProperty(rt, "itemId"), jsInvoker),
+      bridging::fromJs<decltype(types.mediaVersion)>(rt, value.getProperty(rt, "mediaVersion"), jsInvoker),
+      bridging::fromJs<decltype(types.generation)>(rt, value.getProperty(rt, "generation"), jsInvoker),
+      bridging::fromJs<decltype(types.title)>(rt, value.getProperty(rt, "title"), jsInvoker),
+      bridging::fromJs<decltype(types.artist)>(rt, value.getProperty(rt, "artist"), jsInvoker),
+      bridging::fromJs<decltype(types.coverUrl)>(rt, value.getProperty(rt, "coverUrl"), jsInvoker),
+      bridging::fromJs<decltype(types.lyric)>(rt, value.getProperty(rt, "lyric"), jsInvoker),
+      bridging::fromJs<decltype(types.style)>(rt, value.getProperty(rt, "style"), jsInvoker),
+      bridging::fromJs<decltype(types.shareUrl)>(rt, value.getProperty(rt, "shareUrl"), jsInvoker)};
+    return result;
+  }
+
+#ifdef DEBUG
+  static jsi::String requestIdToJs(jsi::Runtime &rt, decltype(types.requestId) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String itemIdToJs(jsi::Runtime &rt, decltype(types.itemId) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double mediaVersionToJs(jsi::Runtime &rt, decltype(types.mediaVersion) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double generationToJs(jsi::Runtime &rt, decltype(types.generation) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String titleToJs(jsi::Runtime &rt, decltype(types.title) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String artistToJs(jsi::Runtime &rt, decltype(types.artist) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String coverUrlToJs(jsi::Runtime &rt, decltype(types.coverUrl) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String lyricToJs(jsi::Runtime &rt, decltype(types.lyric) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String styleToJs(jsi::Runtime &rt, decltype(types.style) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String shareUrlToJs(jsi::Runtime &rt, decltype(types.shareUrl) value) {
+    return bridging::toJs(rt, value);
+  }
+#endif
+
+  static jsi::Object toJs(
+      jsi::Runtime &rt,
+      const T &value,
+      const std::shared_ptr<CallInvoker> &jsInvoker) {
+    auto result = facebook::jsi::Object(rt);
+    result.setProperty(rt, "requestId", bridging::toJs(rt, value.requestId, jsInvoker));
+    result.setProperty(rt, "itemId", bridging::toJs(rt, value.itemId, jsInvoker));
+    result.setProperty(rt, "mediaVersion", bridging::toJs(rt, value.mediaVersion, jsInvoker));
+    result.setProperty(rt, "generation", bridging::toJs(rt, value.generation, jsInvoker));
+    result.setProperty(rt, "title", bridging::toJs(rt, value.title, jsInvoker));
+    result.setProperty(rt, "artist", bridging::toJs(rt, value.artist, jsInvoker));
+    result.setProperty(rt, "coverUrl", bridging::toJs(rt, value.coverUrl, jsInvoker));
+    result.setProperty(rt, "lyric", bridging::toJs(rt, value.lyric, jsInvoker));
+    result.setProperty(rt, "style", bridging::toJs(rt, value.style, jsInvoker));
+    result.setProperty(rt, "shareUrl", bridging::toJs(rt, value.shareUrl, jsInvoker));
+    return result;
+  }
+};
+
+
+template <typename T>
+class JSI_EXPORT NativeShareCxxSpec : public TurboModule {
+public:
+  static constexpr std::string_view kModuleName = "NitomShare";
+
+protected:
+  NativeShareCxxSpec(std::shared_ptr<CallInvoker> jsInvoker) : TurboModule(std::string{NativeShareCxxSpec::kModuleName}, jsInvoker) {
+    methodMap_["prepareStory"] = MethodMetadata {.argCount = 1, .invoker = __prepareStory};
+    methodMap_["shareContent"] = MethodMetadata {.argCount = 4, .invoker = __shareContent};
+    methodMap_["copyLink"] = MethodMetadata {.argCount = 1, .invoker = __copyLink};
+    methodMap_["discardStory"] = MethodMetadata {.argCount = 1, .invoker = __discardStory};
+    methodMap_["clear"] = MethodMetadata {.argCount = 0, .invoker = __clear};
+  }
+  
+private:
+  static jsi::Value __prepareStory(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::prepareStory) == 2,
+      "Expected prepareStory(...) to have 2 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::prepareStory,  static_cast<NativeShareCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asObject(rt));
+  }
+
+  static jsi::Value __shareContent(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::shareContent) == 5,
+      "Expected shareContent(...) to have 5 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::shareContent,  static_cast<NativeShareCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt),
+      count <= 1 ? throw jsi::JSError(rt, "Expected argument in position 1 to be passed") : args[1].asString(rt),
+      count <= 2 ? throw jsi::JSError(rt, "Expected argument in position 2 to be passed") : args[2].asString(rt),
+      count <= 3 ? throw jsi::JSError(rt, "Expected argument in position 3 to be passed") : args[3].asString(rt));
+  }
+
+  static jsi::Value __copyLink(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::copyLink) == 2,
+      "Expected copyLink(...) to have 2 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::copyLink,  static_cast<NativeShareCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt));
+  }
+
+  static jsi::Value __discardStory(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::discardStory) == 2,
+      "Expected discardStory(...) to have 2 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::discardStory,  static_cast<NativeShareCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt));
+  }
+
+  static jsi::Value __clear(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* /*args*/, size_t /*count*/) {
+    static_assert(
+      bridging::getParameterCount(&T::clear) == 1,
+      "Expected clear(...) to have 1 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::clear,  static_cast<NativeShareCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule));
+  }
+};
+
+
+#pragma mark - NativeUploadFilesNativeUploadDocument
+
+template <typename P0, typename P1, typename P2, typename P3, typename P4>
+struct NativeUploadFilesNativeUploadDocument {
+  P0 status{};
+  P1 httpStatus{};
+  P2 body{};
+  P3 etag{};
+  P4 bytes;
+  bool operator==(const NativeUploadFilesNativeUploadDocument &other) const {
+    return status == other.status && httpStatus == other.httpStatus && body == other.body && etag == other.etag && bytes == other.bytes;
+  }
+};
+
+template <typename T>
+struct NativeUploadFilesNativeUploadDocumentBridging {
+  static T types;
+
+  static T fromJs(
+      jsi::Runtime &rt,
+      const jsi::Object &value,
+      const std::shared_ptr<CallInvoker> &jsInvoker) {
+    T result{
+      bridging::fromJs<decltype(types.status)>(rt, value.getProperty(rt, "status"), jsInvoker),
+      bridging::fromJs<decltype(types.httpStatus)>(rt, value.getProperty(rt, "httpStatus"), jsInvoker),
+      bridging::fromJs<decltype(types.body)>(rt, value.getProperty(rt, "body"), jsInvoker),
+      bridging::fromJs<decltype(types.etag)>(rt, value.getProperty(rt, "etag"), jsInvoker),
+      bridging::fromJs<decltype(types.bytes)>(rt, value.getProperty(rt, "bytes"), jsInvoker)};
+    return result;
+  }
+
+#ifdef DEBUG
+  static jsi::String statusToJs(jsi::Runtime &rt, decltype(types.status) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double httpStatusToJs(jsi::Runtime &rt, decltype(types.httpStatus) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String bodyToJs(jsi::Runtime &rt, decltype(types.body) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String etagToJs(jsi::Runtime &rt, decltype(types.etag) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double bytesToJs(jsi::Runtime &rt, decltype(types.bytes) value) {
+    return bridging::toJs(rt, value);
+  }
+#endif
+
+  static jsi::Object toJs(
+      jsi::Runtime &rt,
+      const T &value,
+      const std::shared_ptr<CallInvoker> &jsInvoker) {
+    auto result = facebook::jsi::Object(rt);
+    result.setProperty(rt, "status", bridging::toJs(rt, value.status, jsInvoker));
+    result.setProperty(rt, "httpStatus", bridging::toJs(rt, value.httpStatus, jsInvoker));
+    result.setProperty(rt, "body", bridging::toJs(rt, value.body, jsInvoker));
+    result.setProperty(rt, "etag", bridging::toJs(rt, value.etag, jsInvoker));
+    result.setProperty(rt, "bytes", bridging::toJs(rt, value.bytes, jsInvoker));
+    return result;
+  }
+};
+
+
+
+#pragma mark - NativeUploadFilesNativeUploadFile
+
+template <typename P0, typename P1, typename P2, typename P3, typename P4, typename P5, typename P6, typename P7, typename P8>
+struct NativeUploadFilesNativeUploadFile {
+  P0 status{};
+  P1 handle{};
+  P2 name{};
+  P3 contentType{};
+  P4 sizeBytes{};
+  P5 width{};
+  P6 height{};
+  P7 durationMs{};
+  P8 previewUri;
+  bool operator==(const NativeUploadFilesNativeUploadFile &other) const {
+    return status == other.status && handle == other.handle && name == other.name && contentType == other.contentType && sizeBytes == other.sizeBytes && width == other.width && height == other.height && durationMs == other.durationMs && previewUri == other.previewUri;
+  }
+};
+
+template <typename T>
+struct NativeUploadFilesNativeUploadFileBridging {
+  static T types;
+
+  static T fromJs(
+      jsi::Runtime &rt,
+      const jsi::Object &value,
+      const std::shared_ptr<CallInvoker> &jsInvoker) {
+    T result{
+      bridging::fromJs<decltype(types.status)>(rt, value.getProperty(rt, "status"), jsInvoker),
+      bridging::fromJs<decltype(types.handle)>(rt, value.getProperty(rt, "handle"), jsInvoker),
+      bridging::fromJs<decltype(types.name)>(rt, value.getProperty(rt, "name"), jsInvoker),
+      bridging::fromJs<decltype(types.contentType)>(rt, value.getProperty(rt, "contentType"), jsInvoker),
+      bridging::fromJs<decltype(types.sizeBytes)>(rt, value.getProperty(rt, "sizeBytes"), jsInvoker),
+      bridging::fromJs<decltype(types.width)>(rt, value.getProperty(rt, "width"), jsInvoker),
+      bridging::fromJs<decltype(types.height)>(rt, value.getProperty(rt, "height"), jsInvoker),
+      bridging::fromJs<decltype(types.durationMs)>(rt, value.getProperty(rt, "durationMs"), jsInvoker),
+      bridging::fromJs<decltype(types.previewUri)>(rt, value.getProperty(rt, "previewUri"), jsInvoker)};
+    return result;
+  }
+
+#ifdef DEBUG
+  static jsi::String statusToJs(jsi::Runtime &rt, decltype(types.status) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String handleToJs(jsi::Runtime &rt, decltype(types.handle) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String nameToJs(jsi::Runtime &rt, decltype(types.name) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String contentTypeToJs(jsi::Runtime &rt, decltype(types.contentType) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double sizeBytesToJs(jsi::Runtime &rt, decltype(types.sizeBytes) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double widthToJs(jsi::Runtime &rt, decltype(types.width) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double heightToJs(jsi::Runtime &rt, decltype(types.height) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double durationMsToJs(jsi::Runtime &rt, decltype(types.durationMs) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String previewUriToJs(jsi::Runtime &rt, decltype(types.previewUri) value) {
+    return bridging::toJs(rt, value);
+  }
+#endif
+
+  static jsi::Object toJs(
+      jsi::Runtime &rt,
+      const T &value,
+      const std::shared_ptr<CallInvoker> &jsInvoker) {
+    auto result = facebook::jsi::Object(rt);
+    result.setProperty(rt, "status", bridging::toJs(rt, value.status, jsInvoker));
+    result.setProperty(rt, "handle", bridging::toJs(rt, value.handle, jsInvoker));
+    result.setProperty(rt, "name", bridging::toJs(rt, value.name, jsInvoker));
+    result.setProperty(rt, "contentType", bridging::toJs(rt, value.contentType, jsInvoker));
+    result.setProperty(rt, "sizeBytes", bridging::toJs(rt, value.sizeBytes, jsInvoker));
+    result.setProperty(rt, "width", bridging::toJs(rt, value.width, jsInvoker));
+    result.setProperty(rt, "height", bridging::toJs(rt, value.height, jsInvoker));
+    result.setProperty(rt, "durationMs", bridging::toJs(rt, value.durationMs, jsInvoker));
+    result.setProperty(rt, "previewUri", bridging::toJs(rt, value.previewUri, jsInvoker));
+    return result;
+  }
+};
+
+
+
+#pragma mark - NativeUploadFilesNativeUploadPart
+
+template <typename P0, typename P1, typename P2, typename P3, typename P4>
+struct NativeUploadFilesNativeUploadPart {
+  P0 status{};
+  P1 httpStatus{};
+  P2 partNumber{};
+  P3 etag{};
+  P4 bytes;
+  bool operator==(const NativeUploadFilesNativeUploadPart &other) const {
+    return status == other.status && httpStatus == other.httpStatus && partNumber == other.partNumber && etag == other.etag && bytes == other.bytes;
+  }
+};
+
+template <typename T>
+struct NativeUploadFilesNativeUploadPartBridging {
+  static T types;
+
+  static T fromJs(
+      jsi::Runtime &rt,
+      const jsi::Object &value,
+      const std::shared_ptr<CallInvoker> &jsInvoker) {
+    T result{
+      bridging::fromJs<decltype(types.status)>(rt, value.getProperty(rt, "status"), jsInvoker),
+      bridging::fromJs<decltype(types.httpStatus)>(rt, value.getProperty(rt, "httpStatus"), jsInvoker),
+      bridging::fromJs<decltype(types.partNumber)>(rt, value.getProperty(rt, "partNumber"), jsInvoker),
+      bridging::fromJs<decltype(types.etag)>(rt, value.getProperty(rt, "etag"), jsInvoker),
+      bridging::fromJs<decltype(types.bytes)>(rt, value.getProperty(rt, "bytes"), jsInvoker)};
+    return result;
+  }
+
+#ifdef DEBUG
+  static jsi::String statusToJs(jsi::Runtime &rt, decltype(types.status) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double httpStatusToJs(jsi::Runtime &rt, decltype(types.httpStatus) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double partNumberToJs(jsi::Runtime &rt, decltype(types.partNumber) value) {
+    return bridging::toJs(rt, value);
+  }
+  static jsi::String etagToJs(jsi::Runtime &rt, decltype(types.etag) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double bytesToJs(jsi::Runtime &rt, decltype(types.bytes) value) {
+    return bridging::toJs(rt, value);
+  }
+#endif
+
+  static jsi::Object toJs(
+      jsi::Runtime &rt,
+      const T &value,
+      const std::shared_ptr<CallInvoker> &jsInvoker) {
+    auto result = facebook::jsi::Object(rt);
+    result.setProperty(rt, "status", bridging::toJs(rt, value.status, jsInvoker));
+    result.setProperty(rt, "httpStatus", bridging::toJs(rt, value.httpStatus, jsInvoker));
+    result.setProperty(rt, "partNumber", bridging::toJs(rt, value.partNumber, jsInvoker));
+    result.setProperty(rt, "etag", bridging::toJs(rt, value.etag, jsInvoker));
+    result.setProperty(rt, "bytes", bridging::toJs(rt, value.bytes, jsInvoker));
+    return result;
+  }
+};
+
+
+
+#pragma mark - NativeUploadFilesNativeUploadProgress
+
+template <typename P0, typename P1, typename P2>
+struct NativeUploadFilesNativeUploadProgress {
+  P0 status{};
+  P1 sentBytes{};
+  P2 totalBytes;
+  bool operator==(const NativeUploadFilesNativeUploadProgress &other) const {
+    return status == other.status && sentBytes == other.sentBytes && totalBytes == other.totalBytes;
+  }
+};
+
+template <typename T>
+struct NativeUploadFilesNativeUploadProgressBridging {
+  static T types;
+
+  static T fromJs(
+      jsi::Runtime &rt,
+      const jsi::Object &value,
+      const std::shared_ptr<CallInvoker> &jsInvoker) {
+    T result{
+      bridging::fromJs<decltype(types.status)>(rt, value.getProperty(rt, "status"), jsInvoker),
+      bridging::fromJs<decltype(types.sentBytes)>(rt, value.getProperty(rt, "sentBytes"), jsInvoker),
+      bridging::fromJs<decltype(types.totalBytes)>(rt, value.getProperty(rt, "totalBytes"), jsInvoker)};
+    return result;
+  }
+
+#ifdef DEBUG
+  static jsi::String statusToJs(jsi::Runtime &rt, decltype(types.status) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double sentBytesToJs(jsi::Runtime &rt, decltype(types.sentBytes) value) {
+    return bridging::toJs(rt, value);
+  }
+  static double totalBytesToJs(jsi::Runtime &rt, decltype(types.totalBytes) value) {
+    return bridging::toJs(rt, value);
+  }
+#endif
+
+  static jsi::Object toJs(
+      jsi::Runtime &rt,
+      const T &value,
+      const std::shared_ptr<CallInvoker> &jsInvoker) {
+    auto result = facebook::jsi::Object(rt);
+    result.setProperty(rt, "status", bridging::toJs(rt, value.status, jsInvoker));
+    result.setProperty(rt, "sentBytes", bridging::toJs(rt, value.sentBytes, jsInvoker));
+    result.setProperty(rt, "totalBytes", bridging::toJs(rt, value.totalBytes, jsInvoker));
+    return result;
+  }
+};
+
+
+template <typename T>
+class JSI_EXPORT NativeUploadFilesCxxSpec : public TurboModule {
+public:
+  static constexpr std::string_view kModuleName = "NitomUploadFiles";
+
+protected:
+  NativeUploadFilesCxxSpec(std::shared_ptr<CallInvoker> jsInvoker) : TurboModule(std::string{NativeUploadFilesCxxSpec::kModuleName}, jsInvoker) {
+    methodMap_["bindOwner"] = MethodMetadata {.argCount = 2, .invoker = __bindOwner};
+    methodMap_["choose"] = MethodMetadata {.argCount = 2, .invoker = __choose};
+    methodMap_["captureImage"] = MethodMetadata {.argCount = 2, .invoker = __captureImage};
+    methodMap_["putPart"] = MethodMetadata {.argCount = 6, .invoker = __putPart};
+    methodMap_["putKycDocument"] = MethodMetadata {.argCount = 6, .invoker = __putKycDocument};
+    methodMap_["putArtistPhoto"] = MethodMetadata {.argCount = 6, .invoker = __putArtistPhoto};
+    methodMap_["progress"] = MethodMetadata {.argCount = 1, .invoker = __progress};
+    methodMap_["cancel"] = MethodMetadata {.argCount = 1, .invoker = __cancel};
+    methodMap_["discard"] = MethodMetadata {.argCount = 1, .invoker = __discard};
+    methodMap_["clear"] = MethodMetadata {.argCount = 0, .invoker = __clear};
+  }
+  
+private:
+  static jsi::Value __bindOwner(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::bindOwner) == 3,
+      "Expected bindOwner(...) to have 3 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::bindOwner,  static_cast<NativeUploadFilesCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt),
+      count <= 1 ? throw jsi::JSError(rt, "Expected argument in position 1 to be passed") : args[1].asString(rt));
+  }
+
+  static jsi::Value __choose(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::choose) == 3,
+      "Expected choose(...) to have 3 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::choose,  static_cast<NativeUploadFilesCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt),
+      count <= 1 ? throw jsi::JSError(rt, "Expected argument in position 1 to be passed") : args[1].asString(rt));
+  }
+
+  static jsi::Value __captureImage(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::captureImage) == 3,
+      "Expected captureImage(...) to have 3 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::captureImage,  static_cast<NativeUploadFilesCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt),
+      count <= 1 ? throw jsi::JSError(rt, "Expected argument in position 1 to be passed") : args[1].asString(rt));
+  }
+
+  static jsi::Value __putPart(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::putPart) == 7,
+      "Expected putPart(...) to have 7 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::putPart,  static_cast<NativeUploadFilesCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt),
+      count <= 1 ? throw jsi::JSError(rt, "Expected argument in position 1 to be passed") : args[1].asString(rt),
+      count <= 2 ? throw jsi::JSError(rt, "Expected argument in position 2 to be passed") : args[2].asNumber(),
+      count <= 3 ? throw jsi::JSError(rt, "Expected argument in position 3 to be passed") : args[3].asNumber(),
+      count <= 4 ? throw jsi::JSError(rt, "Expected argument in position 4 to be passed") : args[4].asString(rt),
+      count <= 5 ? throw jsi::JSError(rt, "Expected argument in position 5 to be passed") : args[5].asNumber());
+  }
+
+  static jsi::Value __putKycDocument(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::putKycDocument) == 7,
+      "Expected putKycDocument(...) to have 7 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::putKycDocument,  static_cast<NativeUploadFilesCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt),
+      count <= 1 ? throw jsi::JSError(rt, "Expected argument in position 1 to be passed") : args[1].asString(rt),
+      count <= 2 ? throw jsi::JSError(rt, "Expected argument in position 2 to be passed") : args[2].asString(rt),
+      count <= 3 ? throw jsi::JSError(rt, "Expected argument in position 3 to be passed") : args[3].asString(rt),
+      count <= 4 ? throw jsi::JSError(rt, "Expected argument in position 4 to be passed") : args[4].asString(rt),
+      count <= 5 ? throw jsi::JSError(rt, "Expected argument in position 5 to be passed") : args[5].asString(rt));
+  }
+
+  static jsi::Value __putArtistPhoto(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::putArtistPhoto) == 7,
+      "Expected putArtistPhoto(...) to have 7 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::putArtistPhoto,  static_cast<NativeUploadFilesCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt),
+      count <= 1 ? throw jsi::JSError(rt, "Expected argument in position 1 to be passed") : args[1].asString(rt),
+      count <= 2 ? throw jsi::JSError(rt, "Expected argument in position 2 to be passed") : args[2].asString(rt),
+      count <= 3 ? throw jsi::JSError(rt, "Expected argument in position 3 to be passed") : args[3].asString(rt),
+      count <= 4 ? throw jsi::JSError(rt, "Expected argument in position 4 to be passed") : args[4].asString(rt),
+      count <= 5 ? throw jsi::JSError(rt, "Expected argument in position 5 to be passed") : args[5].asString(rt));
+  }
+
+  static jsi::Value __progress(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::progress) == 2,
+      "Expected progress(...) to have 2 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::progress,  static_cast<NativeUploadFilesCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt));
+  }
+
+  static jsi::Value __cancel(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::cancel) == 2,
+      "Expected cancel(...) to have 2 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::cancel,  static_cast<NativeUploadFilesCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt));
+  }
+
+  static jsi::Value __discard(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+    static_assert(
+      bridging::getParameterCount(&T::discard) == 2,
+      "Expected discard(...) to have 2 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::discard,  static_cast<NativeUploadFilesCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt));
+  }
+
+  static jsi::Value __clear(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* /*args*/, size_t /*count*/) {
+    static_assert(
+      bridging::getParameterCount(&T::clear) == 1,
+      "Expected clear(...) to have 1 parameters");
+    return bridging::callFromJs<jsi::Value>(rt, &T::clear,  static_cast<NativeUploadFilesCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule));
   }
 };
 

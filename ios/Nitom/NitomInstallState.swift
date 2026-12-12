@@ -56,6 +56,9 @@ enum NitomInstallState {
       if files.fileExists(atPath: playbackRecovery.path) { try files.removeItem(at: playbackRecovery) }
       let transientMedia = caches.appendingPathComponent("NitomMediaCache", isDirectory: true)
       if files.fileExists(atPath: transientMedia.path) { try files.removeItem(at: transientMedia) }
+      // Native upload originals and identity photos must not survive an installation transfer.
+      let stagedUploads = support.appendingPathComponent("NitomUploadFiles", isDirectory: true)
+      if files.fileExists(atPath: stagedUploads.path) { try files.removeItem(at: stagedUploads) }
     }
     // MMKV's iOS implementation opens Documents/mmkv. Exclude the directory before JS can create files.
     try files.createDirectory(at: mmkv, withIntermediateDirectories: true)

@@ -7,6 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+        A60000000000000000000001 /* NitomUploadFiles.mm in Sources */ = {isa = PBXBuildFile; fileRef = A60000000000000000000002 /* NitomUploadFiles.mm */; };
+        A60000000000000000000004 /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A60000000000000000000005 /* UniformTypeIdentifiers.framework */; };
+        A50000000000000000000001 /* NitomPhotos.mm in Sources */ = {isa = PBXBuildFile; fileRef = A50000000000000000000002 /* NitomPhotos.mm */; };
+        A50000000000000000000004 /* PhotosUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A50000000000000000000005 /* PhotosUI.framework */; };
+        A40000000000000000000001 /* NitomShare.mm in Sources */ = {isa = PBXBuildFile; fileRef = A40000000000000000000002 /* NitomShare.mm */; };
+        A40000000000000000000004 /* CoreImage.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A40000000000000000000005 /* CoreImage.framework */; };
+        A40000000000000000000006 /* ImageIO.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A40000000000000000000007 /* ImageIO.framework */; };
+        A40000000000000000000008 /* CoreVideo.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A40000000000000000000009 /* CoreVideo.framework */; };
 		A30000000000000000000001 /* NitomMediaCache.mm in Sources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000002 /* NitomMediaCache.mm */; };
 		A30000000000000000000004 /* NitomMediaCachePolicy.mm in Sources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000005 /* NitomMediaCachePolicy.mm */; };
 		A30000000000000000000007 /* NitomMediaCacheStore.mm in Sources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000008 /* NitomMediaCacheStore.mm */; };
@@ -31,6 +39,17 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+        A60000000000000000000002 /* NitomUploadFiles.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = NitomUploadFiles.mm; path = Nitom/NitomUploadFiles.mm; sourceTree = "<group>"; };
+        A60000000000000000000003 /* NitomUploadFiles.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = NitomUploadFiles.h; path = Nitom/NitomUploadFiles.h; sourceTree = "<group>"; };
+        A60000000000000000000005 /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
+        A50000000000000000000002 /* NitomPhotos.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = NitomPhotos.mm; path = Nitom/NitomPhotos.mm; sourceTree = "<group>"; };
+        A50000000000000000000003 /* NitomPhotos.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = NitomPhotos.h; path = Nitom/NitomPhotos.h; sourceTree = "<group>"; };
+        A50000000000000000000005 /* PhotosUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PhotosUI.framework; path = System/Library/Frameworks/PhotosUI.framework; sourceTree = SDKROOT; };
+        A40000000000000000000002 /* NitomShare.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = NitomShare.mm; path = Nitom/NitomShare.mm; sourceTree = "<group>"; };
+        A40000000000000000000003 /* NitomShare.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = NitomShare.h; path = Nitom/NitomShare.h; sourceTree = "<group>"; };
+        A40000000000000000000005 /* CoreImage.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreImage.framework; path = System/Library/Frameworks/CoreImage.framework; sourceTree = SDKROOT; };
+        A40000000000000000000007 /* ImageIO.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ImageIO.framework; path = System/Library/Frameworks/ImageIO.framework; sourceTree = SDKROOT; };
+        A40000000000000000000009 /* CoreVideo.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreVideo.framework; path = System/Library/Frameworks/CoreVideo.framework; sourceTree = SDKROOT; };
 		A30000000000000000000002 /* NitomMediaCache.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = NitomMediaCache.mm; path = Nitom/NitomMediaCache.mm; sourceTree = "<group>"; };
 		A30000000000000000000003 /* NitomMediaCache.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = NitomMediaCache.h; path = Nitom/NitomMediaCache.h; sourceTree = "<group>"; };
 		A30000000000000000000005 /* NitomMediaCachePolicy.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = NitomMediaCachePolicy.mm; path = Nitom/NitomMediaCachePolicy.mm; sourceTree = "<group>"; };
@@ -76,6 +95,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				0C80B921A6F3F58F76C31292 /* libPods-Nitom.a in Frameworks */,
+                A50000000000000000000004 /* PhotosUI.framework in Frameworks */,
+                A60000000000000000000004 /* UniformTypeIdentifiers.framework in Frameworks */,
+                A40000000000000000000004 /* CoreImage.framework in Frameworks */,
+                A40000000000000000000006 /* ImageIO.framework in Frameworks */,
+                A40000000000000000000008 /* CoreVideo.framework in Frameworks */,
 				A2000000000000000000000A /* AVFoundation.framework in Frameworks */,
 				A2000000000000000000000C /* MediaPlayer.framework in Frameworks */,
 				A2000000000000000000000E /* Network.framework in Frameworks */,
@@ -97,6 +121,10 @@
 				A10000000000000000000005 /* NitomAppInfo.h */,
 				A10000000000000000000006 /* NitomGoogleSignIn.mm */,
 				A10000000000000000000008 /* NitomGoogleSignIn.h */,
+                A50000000000000000000002 /* NitomPhotos.mm */,
+                A60000000000000000000002 /* NitomUploadFiles.mm */,
+                A60000000000000000000003 /* NitomUploadFiles.h */,
+                A50000000000000000000003 /* NitomPhotos.h */,
 				A20000000000000000000002 /* NitomPlayback.mm */,
 				A20000000000000000000007 /* NitomPlayback.h */,
 				A20000000000000000000004 /* NitomPlaybackPolicy.mm */,
@@ -105,6 +133,8 @@
 				A20000000000000000000006 /* NitomVideoView.mm */,
 				A20000000000000000000015 /* NitomPlaybackRecovery.mm */,
 				A20000000000000000000016 /* NitomPlaybackRecovery.h */,
+                A40000000000000000000002 /* NitomShare.mm */,
+                A40000000000000000000003 /* NitomShare.h */,
 				A30000000000000000000002 /* NitomMediaCache.mm */,
 				A30000000000000000000003 /* NitomMediaCache.h */,
 				A30000000000000000000005 /* NitomMediaCachePolicy.mm */,
@@ -125,11 +155,16 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
+                A50000000000000000000005 /* PhotosUI.framework */,
+                A60000000000000000000005 /* UniformTypeIdentifiers.framework */,
 				A2000000000000000000000B /* AVFoundation.framework */,
 				A2000000000000000000000D /* MediaPlayer.framework */,
 				A2000000000000000000000F /* Network.framework */,
 				A20000000000000000000011 /* CoreMedia.framework */,
 				A20000000000000000000013 /* QuartzCore.framework */,
+                A40000000000000000000005 /* CoreImage.framework */,
+                A40000000000000000000007 /* ImageIO.framework */,
+                A40000000000000000000009 /* CoreVideo.framework */,
 				5DCACB8F33CDC322A6C60F78 /* libPods-Nitom.a */,
 			);
 			name = Frameworks;
@@ -323,6 +358,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				A30000000000000000000001 /* NitomMediaCache.mm in Sources */,
+                A50000000000000000000001 /* NitomPhotos.mm in Sources */,
+                A60000000000000000000001 /* NitomUploadFiles.mm in Sources */,
+                A40000000000000000000001 /* NitomShare.mm in Sources */,
 				A30000000000000000000004 /* NitomMediaCachePolicy.mm in Sources */,
 				A30000000000000000000007 /* NitomMediaCacheStore.mm in Sources */,
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,

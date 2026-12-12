@@ -9,6 +9,7 @@
 #import <QuartzCore/QuartzCore.h>
 #import <math.h>
 #import <mach/mach_time.h>
+#import <CoreImage/CoreImage.h>
 
 static void *NitomItemStatusContext = &NitomItemStatusContext;
 static void *NitomPlayerStatusContext = &NitomPlayerStatusContext;
@@ -39,6 +40,9 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
 @property(nonatomic) BOOL observing;
 @property(nonatomic) BOOL priming;
 @property(nonatomic, strong) NSURL *relayURL;
+@property(nonatomic, strong) AVPlayerItemVideoOutput *shareOutput;
+@property(nonatomic, strong) UIImage *shareFrame;
+@property(nonatomic) CMTime shareFrameTime;
 @end
 @implementation NitomPreparedPlayback
 @end
@@ -82,6 +86,8 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
 - (void)scheduleSleepTimer;
 - (void)acknowledgeSleepTimerFromTransport;
 @end
+
+static NitomPlaybackEngine *NitomExistingPlaybackEngine;
 
 @implementation NitomPlaybackEngine {
   NitomPreparedPlayback *_active;
@@ -146,9 +152,10 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
 {
   static NitomPlaybackEngine *engine;
   static dispatch_once_t once;
-  dispatch_once(&once, ^{ engine = [NitomPlaybackEngine new]; });
+  dispatch_once(&once, ^{ engine = [NitomPlaybackEngine new]; NitomExistingPlaybackEngine = engine; });
   return engine;
 }
++ (instancetype)existing { return NitomExistingPlaybackEngine; }
 
 - (instancetype)init
 {
@@ -201,10 +208,15 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
   NSURL *relay = [NitomMediaCache.shared URLForSource:cacheSource owner:_cacheOwner];
   if (!relay) { return nil; }
   NitomPreparedPlayback *slot = [NitomPreparedPlayback new];
+  slot.shareFrameTime = kCMTimeInvalid;
   slot.source = source;
   slot.relayURL = relay;
   AVURLAsset *asset = [AVURLAsset URLAssetWithURL:relay options:nil];
   AVPlayerItem *item = [AVPlayerItem playerItemWithAsset:asset];
+  // Separate pull output leaves AVPlayerLayer and playback accounting unchanged.
+  slot.shareOutput = [[AVPlayerItemVideoOutput alloc] initWithPixelBufferAttributes:@{
+    (__bridge NSString *)kCVPixelBufferPixelFormatTypeKey: @(kCVPixelFormatType_32BGRA)}];
+  [item addOutput:slot.shareOutput];
   item.preferredForwardBufferDuration = 6;
   double height = [source[@"maxVideoHeight"] doubleValue];
   if (isfinite(height) && height > 0) {
@@ -241,6 +253,8 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
     slot.observing = NO;
   }
   [(AVURLAsset *)slot.player.currentItem.asset cancelLoading];
+  if (slot.shareOutput) { [slot.player.currentItem removeOutput:slot.shareOutput]; slot.shareOutput = nil; }
+  slot.shareFrame = nil; slot.shareFrameTime = kCMTimeInvalid;
   [slot.player replaceCurrentItemWithPlayerItem:nil];
   [NitomMediaCache.shared revokeURL:slot.relayURL];
 }
@@ -992,6 +1006,50 @@ static BOOL NitomSamePlaybackMedia(NSDictionary *first, NSDictionary *second)
 }
 
 - (void)registerView:(NitomVideoView *)view { [_views addObject:view]; [self updateVideoViews]; }
+- (UIImage *)shareFrameForItem:(NSString *)itemId mediaVersion:(double)mediaVersion generation:(double)generation
+{
+  NSAssert(NSThread.isMainThread, @"Playback state requires the main queue");
+  if (!isfinite(generation) || generation < 0 || floor(generation) != generation || generation != _generation ||
+      !isfinite(mediaVersion) || mediaVersion < 1 || floor(mediaVersion) != mediaVersion ||
+      !_foreground || UIApplication.sharedApplication.applicationState != UIApplicationStateActive ||
+      !_videoEnabled || _transitioning || _seeking || _endedAttempt ||
+      ![_logicalSource[@"id"] isEqual:itemId] || !_active || [_status isEqual:@"error"]) { return nil; }
+  NSString *versionPath = [NSString stringWithFormat:@"/%@/v%.0f/", itemId, mediaVersion];
+  BOOL sameVersion = NO;
+  for (NSString *key in @[@"url", @"audioOnlyUrl", @"videoUrl"]) {
+    NSURL *url = [NSURL URLWithString:_logicalSource[key] ?: @""];
+    if ([url.path containsString:versionPath]) { sameVersion = YES; break; }
+  }
+  if (!sameVersion) { return nil; }
+  NitomPreparedPlayback *slot = [_visualKind isEqual:@"seamless"] ? _visual : (_activeIsVideo ? _active : nil);
+  if (!slot || slot.player.currentItem.status != AVPlayerItemStatusReadyToPlay) { return nil; }
+  BOOL visible = NO;
+  for (NitomVideoView *view in _views) {
+    AVPlayerLayer *layer = (AVPlayerLayer *)view.layer;
+    if ([view.surfaceRole isEqual:@"main"] && [view.itemId isEqual:itemId] && view.window &&
+        !view.hidden && view.alpha > 0 && layer.player == slot.player && layer.readyForDisplay &&
+        CGRectIntersectsRect([view convertRect:view.bounds toView:view.window], view.window.bounds)) { visible = YES; break; }
+  }
+  if (!visible || !slot.shareOutput) { return nil; }
+  CMTime time = slot.player.currentTime;
+  if (!CMTIME_IS_NUMERIC(time)) { return nil; }
+  if (slot.shareFrame && CMTIME_IS_NUMERIC(slot.shareFrameTime) &&
+      fabs(CMTimeGetSeconds(CMTimeSubtract(time, slot.shareFrameTime))) < 0.001) { return slot.shareFrame; }
+  CVPixelBufferRef pixels = [slot.shareOutput copyPixelBufferForItemTime:time itemTimeForDisplay:NULL];
+  if (!pixels) { return nil; }
+  size_t width = CVPixelBufferGetWidth(pixels), height = CVPixelBufferGetHeight(pixels);
+  if (!width || !height || width > 8192 || height > 8192 || width * height > 16777216) { CVPixelBufferRelease(pixels); return nil; }
+  CIImage *image = [CIImage imageWithCVPixelBuffer:pixels];
+  AVAssetTrack *track = [slot.player.currentItem.asset tracksWithMediaType:AVMediaTypeVideo].firstObject;
+  if (track) { image = [image imageByApplyingTransform:track.preferredTransform]; }
+  CIContext *context = [CIContext contextWithOptions:nil];
+  CGImageRef frame = [context createCGImage:image fromRect:image.extent];
+  UIImage *result = frame ? [UIImage imageWithCGImage:frame] : nil;
+  if (frame) { CGImageRelease(frame); }
+  CVPixelBufferRelease(pixels);
+  slot.shareFrame = result; slot.shareFrameTime = result ? time : kCMTimeInvalid;
+  return result;
+}
 - (void)unregisterView:(NitomVideoView *)view { [_views removeObject:view]; [self updateVideoViews]; }
 - (void)updateVideoViews
 {
